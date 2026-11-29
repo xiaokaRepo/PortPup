@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="README.md">简体中文</a> · <a href="README.en.md">English</a>
+  <a href="https://xiaokarepo.github.io/PortPup/">官网介绍</a> · <a href="README.md">简体中文</a> · <a href="README.en.md">English</a>
 </p>
 
 <p align="center">
@@ -19,6 +19,12 @@
   <img src="https://img.shields.io/badge/macOS-13.0%2B-000000?logo=apple&logoColor=white" alt="macOS 13+" />
   <img src="https://img.shields.io/badge/应用体积-~630%20KB-22C55E" alt="应用体积 ~630 KB" />
   <img src="https://img.shields.io/badge/开源协议-MIT-A855F7" alt="MIT 开源协议" />
+</p>
+
+<p align="center">
+  <img src="Assets/screenshot-list.jpg" width="46%" alt="看门狗端口列表" />
+  &nbsp;&nbsp;
+  <img src="Assets/screenshot-detail.jpg" width="46%" alt="看门狗详情与快捷操作" />
 </p>
 
 ---
@@ -38,7 +44,7 @@
   - **常用服务置顶 & `NEW` 高亮**：支持置顶常用服务；2 分钟内新启动的服务自动显示 `NEW` 标签。
   - **一键快捷操作**：浏览器打开、复制命令、Finder 打开目录、在终端打开（支持 Ghostty / Warp / iTerm2 / 系统终端）、隐藏噪音端口、`SIGTERM` 优雅停止 / 二次确认 `SIGKILL` 强杀。
   - **快捷筛选与快捷键**：支持 **全部 / 开发服务 / 局域网 / 应用** 一键筛选；`⌘F` 搜索、`⌘R` 刷新、`Esc` 清空或关闭。
-- **原生体验**：支持开机自启、中英文切换、菜单栏纯色/彩色小狗图标切换，以及可选菜单栏端口数显示。
+- **原生体验**：支持开机自启、中英文切换、菜单栏纯色/彩色看门狗图标切换，以及可选菜单栏端口数显示。
 
 ---
 

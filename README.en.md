@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="README.md">简体中文</a> · <a href="README.en.md">English</a>
+  <a href="https://xiaokarepo.github.io/PortPup/">Website</a> · <a href="README.md">简体中文</a> · <a href="README.en.md">English</a>
 </p>
 
 <p align="center">
@@ -19,6 +19,12 @@
   <img src="https://img.shields.io/badge/macOS-13.0%2B-000000?logo=apple&logoColor=white" alt="macOS 13+" />
   <img src="https://img.shields.io/badge/App%20Size-~630%20KB-22C55E" alt="App Size ~630 KB" />
   <img src="https://img.shields.io/badge/License-MIT-A855F7" alt="MIT License" />
+</p>
+
+<p align="center">
+  <img src="Assets/screenshot-list.jpg" width="46%" alt="PortPup Port List" />
+  &nbsp;&nbsp;
+  <img src="Assets/screenshot-detail.jpg" width="46%" alt="PortPup Process Inspector" />
 </p>
 
 ---

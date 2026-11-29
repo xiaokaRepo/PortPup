@@ -324,9 +324,9 @@ final class PopoverViewController: NSViewController, NSSearchFieldDelegate, Proc
             let bgColor: NSColor
             if isSelected {
                 bgColor = filter == .lan
-                    ? NSColor.systemOrange.withAlphaComponent(0.24)
-                    : NSColor.controlAccentColor.withAlphaComponent(0.22)
-                textColor = filter == .lan ? .systemOrange : .controlAccentColor
+                    ? NSColor.systemOrange.withAlphaComponent(0.26)
+                    : NSColor.labelColor.withAlphaComponent(0.14)
+                textColor = filter == .lan ? .systemOrange : .labelColor
             } else {
                 bgColor = NSColor.labelColor.withAlphaComponent(0.055)
                 textColor = (filter == .lan && lanCount > 0) ? .systemOrange : .secondaryLabelColor
