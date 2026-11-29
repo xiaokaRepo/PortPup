@@ -97,6 +97,7 @@ enum L10n {
     static var btnStop: String { t("停止", "Stop") }
     static var btnKill: String { t("强杀", "Kill") }
     static var btnKillConfirm: String { t("确认?", "Sure?") }
+    static var btnTunnel: String { t("内网穿透 ▾", "Tunnel ▾") }
     static var protectedProcess: String { t("系统受保护进程", "Protected system process") }
 
     static var menuOpenPanel: String { t("打开看门狗面板", "Open PortPup") }
@@ -106,6 +107,7 @@ enum L10n {
     static var menuShowPortCount: String { t("菜单栏显示监听数量", "Show Port Count in Menu Bar") }
     static var menuLanguage: String { t("界面语言", "Language") }
     static var menuLangAuto: String { t("跟随系统", "System Default") }
+    static var menuTunnelTools: String { t("穿透服务联动", "Tunnel Integration") }
     static var menuRestoreHidden: String { t("恢复隐藏的服务", "Restore Hidden Services") }
     static var menuRefresh: String { t("刷新端口列表", "Refresh Ports") }
     static var menuQuit: String { t("退出看门狗", "Quit PortPup") }

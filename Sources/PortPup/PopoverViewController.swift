@@ -13,6 +13,7 @@ final class PopoverViewController: NSViewController, NSSearchFieldDelegate, Proc
     weak var delegate: PopoverViewControllerDelegate?
 
     private var snapshot = ScanSnapshot(items: [], scannedAt: Date(), lanIPv4: nil)
+    private var installedTunnelTools: [DetectedTunnelTool] = []
     private var searchQuery: String = ""
     private var activeFilter: QuickFilter = .all
     private var expandedPIDs = Set<pid_t>()
@@ -408,6 +409,7 @@ final class PopoverViewController: NSViewController, NSSearchFieldDelegate, Proc
         scanQueue.async { [weak self] in
             let raw = LibProcScanner.shared.scanListeningProcesses()
             let lanIP = LibProcScanner.shared.localLANIPv4()
+            let detectedTools = TunnelServiceHelper.shared.detectInstalledTools(forceRefresh: true)
             let resolved = raw.map { ServiceResolver.shared.resolve($0) }
                 .sorted { lhs, rhs in
                     if lhs.category != rhs.category { return lhs.category < rhs.category }
@@ -420,6 +422,7 @@ final class PopoverViewController: NSViewController, NSSearchFieldDelegate, Proc
                 guard let self else { return }
                 self.isScanning = false
                 self.snapshot = newSnapshot
+                self.installedTunnelTools = detectedTools
                 self.delegate?.popoverDidUpdatePortCount(newSnapshot.devCount)
                 self.refreshUI()
             }
@@ -558,6 +561,7 @@ final class PopoverViewController: NSViewController, NSSearchFieldDelegate, Proc
                         isExpanded: expandedPIDs.contains(item.pid),
                         isPinned: pinned.contains(item.pinSignature),
                         lanIPv4: snapshot.lanIPv4,
+                        installedTunnelTools: installedTunnelTools,
                         delegate: self
                     )
                     listStack.addArrangedSubview(row)
@@ -686,6 +690,72 @@ final class PopoverViewController: NSViewController, NSSearchFieldDelegate, Proc
         langParent.submenu = langMenu
         menu.addItem(langParent)
 
+        // Zero-bloat external tunnel tools status & quick hints
+        let tunnelParent = NSMenuItem(title: L10n.menuTunnelTools, action: nil, keyEquivalent: "")
+        let tunnelSubmenu = NSMenu()
+        let detectedTools = TunnelServiceHelper.shared.detectInstalledTools(forceRefresh: true)
+        if detectedTools.isEmpty {
+            let noneHint = NSMenuItem(
+                title: L10n.t("未检测到 tailcat / cloudflared / tailscale", "No local tunnel CLI detected"),
+                action: nil,
+                keyEquivalent: ""
+            )
+            noneHint.isEnabled = false
+            tunnelSubmenu.addItem(noneHint)
+
+            let whyHint = NSMenuItem(
+                title: L10n.t("不内置二进制，安装后展开端口自动显示快捷入口", "Zero-bloat: install any CLI to unlock row tunnel actions"),
+                action: nil,
+                keyEquivalent: ""
+            )
+            whyHint.isEnabled = false
+            tunnelSubmenu.addItem(whyHint)
+            tunnelSubmenu.addItem(.separator())
+
+            for kind in [TunnelToolKind.tailcat, .cloudflared] {
+                let copyInstall = NSMenuItem(
+                    title: L10n.t("复制安装命令: \(kind.installCommand)", "Copy install: \(kind.installCommand)"),
+                    action: #selector(handleCopyTunnelInstall(_:)),
+                    keyEquivalent: ""
+                )
+                copyInstall.target = self
+                copyInstall.representedObject = kind.installCommand
+                tunnelSubmenu.addItem(copyInstall)
+
+                let docsItem = NSMenuItem(
+                    title: L10n.t("↗ 了解 \(kind.displayName) (\(kind.shortTagline))", "↗ About \(kind.displayName) (\(kind.shortTagline))"),
+                    action: #selector(handleOpenExternalURL(_:)),
+                    keyEquivalent: ""
+                )
+                docsItem.target = self
+                docsItem.representedObject = kind.docsURL
+                tunnelSubmenu.addItem(docsItem)
+            }
+        } else {
+            for tool in detectedTools {
+                let pathDesc = tool.executablePath ?? tool.appURL?.path ?? ""
+                let foundItem = NSMenuItem(
+                    title: "✓ \(tool.kind.displayName) — \(tool.kind.shortTagline)",
+                    action: #selector(handleOpenExternalURL(_:)),
+                    keyEquivalent: ""
+                )
+                foundItem.target = self
+                foundItem.representedObject = tool.appURL ?? tool.kind.docsURL
+                foundItem.toolTip = pathDesc
+                tunnelSubmenu.addItem(foundItem)
+            }
+            tunnelSubmenu.addItem(.separator())
+            let tipItem = NSMenuItem(
+                title: L10n.t("展开任意端口卡片即可一键在终端启动穿透", "Expand any port row to launch tunnel in Terminal"),
+                action: nil,
+                keyEquivalent: ""
+            )
+            tipItem.isEnabled = false
+            tunnelSubmenu.addItem(tipItem)
+        }
+        tunnelParent.submenu = tunnelSubmenu
+        menu.addItem(tunnelParent)
+
         let hiddenCount = hiddenSignatures.count
         if hiddenCount > 0 {
             menu.addItem(.separator())
@@ -757,6 +827,16 @@ final class PopoverViewController: NSViewController, NSSearchFieldDelegate, Proc
         hiddenSignatures = []
         refreshUI()
         showToast(L10n.t("已恢复所有隐藏的服务", "Restored all hidden services"))
+    }
+
+    @objc private func handleCopyTunnelInstall(_ sender: NSMenuItem) {
+        guard let cmd = sender.representedObject as? String else { return }
+        rowDidRequestCopy(cmd, feedback: L10n.t("已复制 \(cmd)", "Copied \(cmd)"))
+    }
+
+    @objc private func handleOpenExternalURL(_ sender: NSMenuItem) {
+        guard let url = sender.representedObject as? URL else { return }
+        NSWorkspace.shared.open(url)
     }
 
     @objc private func handleQuit() {
@@ -854,6 +934,20 @@ final class PopoverViewController: NSViewController, NSSearchFieldDelegate, Proc
         } else {
             let err = String(cString: strerror(errno))
             showToast(L10n.t("停止失败: \(err)", "Stop failed: \(err)"))
+        }
+    }
+
+    func rowDidRequestLaunchTunnel(_ tool: DetectedTunnelTool, port: UInt16) {
+        let cmd = tool.kind.commandString(port: port)
+        let pb = NSPasteboard.general
+        pb.clearContents()
+        pb.setString(cmd, forType: .string)
+
+        let ok = TunnelServiceHelper.shared.launchInTerminal(tool: tool, port: port)
+        if ok {
+            showToast(L10n.t("已在终端启动 \(cmd)（命令已复制）", "Started \(cmd) in Terminal (copied)"))
+        } else {
+            showToast(L10n.t("已复制穿透命令: \(cmd)", "Copied tunnel command: \(cmd)"))
         }
     }
 

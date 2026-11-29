@@ -985,6 +985,84 @@
       font-weight: 600;
     }
 
+    .pp-tunnel-strip {
+      margin-top: 7px;
+      padding: 5px 8px;
+      border-radius: 6px;
+      background: rgba(20, 184, 166, 0.11);
+      border: 1px solid rgba(45, 212, 191, 0.24);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      position: relative;
+    }
+
+    .pp-tunnel-label {
+      font-size: 10.5px;
+      color: rgba(255, 255, 255, 0.72);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .pp-tunnel-btn {
+      border: none;
+      background: rgba(20, 184, 166, 0.22);
+      color: #5eead4;
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 5px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .pp-tunnel-btn:hover {
+      background: rgba(20, 184, 166, 0.34);
+    }
+
+    .pp-tunnel-menu {
+      position: absolute;
+      right: 6px;
+      bottom: 30px;
+      width: 268px;
+      background: #1f2024;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 8px;
+      padding: 5px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+      z-index: 25;
+      display: none;
+    }
+
+    .pp-tunnel-menu.open { display: block; }
+
+    .pp-tunnel-menu-hdr {
+      font-size: 10px;
+      color: rgba(255, 255, 255, 0.45);
+      padding: 3px 7px 5px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 4px;
+    }
+
+    .pp-tunnel-item {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: #e4e4e7;
+      font-size: 11px;
+      text-align: left;
+      padding: 5px 7px;
+      border-radius: 5px;
+      cursor: pointer;
+      display: block;
+    }
+
+    .pp-tunnel-item:hover { background: rgba(255, 255, 255, 0.1); }
+    .pp-tunnel-sub { display: block; font-size: 9.5px; color: rgba(255, 255, 255, 0.48); margin-top: 1px; }
+
     .pp-empty {
       padding: 36px 16px;
       text-align: center;
@@ -1379,7 +1457,7 @@
         <img src="assets/app-icon.png" alt="看门狗 PortPup" />
         <span data-lang="zh">看门狗</span>
         <span data-lang="en">PortPup</span>
-        <span class="brand-tag mono">v1.1.0</span>
+        <span class="brand-tag mono">v1.2.0</span>
       </a>
 
       <nav>
@@ -1426,8 +1504,8 @@
             <span data-lang="en">Install Now (Homebrew / DMG)</span>
           </a>
           <a class="btn-secondary" href="https://github.com/xiaokaRepo/PortPup/releases/latest" target="_blank" rel="noreferrer">
-            <span data-lang="zh">下载 v1.1.0</span>
-            <span data-lang="en">Download v1.1.0</span>
+            <span data-lang="zh">下载 v1.2.0</span>
+            <span data-lang="en">Download v1.2.0</span>
           </a>
         </div>
 
@@ -1564,6 +1642,10 @@
                         <span id="optCountLabel"></span>
                         <span id="optCountState" class="mono">OFF</span>
                       </button>
+                      <button class="pp-menu-item" id="optTunnelSim" type="button">
+                        <span id="optTunnelLabel"></span>
+                        <span id="optTunnelState" class="mono">ON</span>
+                      </button>
                       <button class="pp-menu-item" id="optMenuReset" type="button">
                         <span id="optResetLabel"></span>
                         <span class="mono">↺</span>
@@ -1653,10 +1735,10 @@
           </div>
 
           <div class="feat-cell">
-            <h3 class="feat-title" data-lang="zh">终端 / 目录 / 浏览器联动</h3>
-            <h3 class="feat-title" data-lang="en">Terminal, Finder &amp; Browser</h3>
-            <p class="feat-desc" data-lang="zh">一键在浏览器打开端口、复制启动命令、Finder 定位工程目录，或直接在 Ghostty / Warp / iTerm2 / 系统终端打开目录。</p>
-            <p class="feat-desc" data-lang="en">Open ports in browser, copy full launch commands, reveal in Finder, or jump straight into Ghostty, Warp, iTerm2, or Terminal.</p>
+            <h3 class="feat-title" data-lang="zh">终端 / 浏览器与穿透联动</h3>
+            <h3 class="feat-title" data-lang="en">Terminal, Browser &amp; Tunnels</h3>
+            <p class="feat-desc" data-lang="zh">一键打开浏览器、Finder 或 Ghostty/Warp/iTerm2；零体积自动检测本机 <code>tailcat</code>、<code>cloudflared</code>、<code>Tailscale</code>，一键跳转终端启动穿透。</p>
+            <p class="feat-desc" data-lang="en">Jump to browser, Finder, or Ghostty/Warp/iTerm2; zero-bloat detection for local <code>tailcat</code>, <code>cloudflared</code>, and <code>Tailscale</code> launches tunnels in one click.</p>
           </div>
 
           <div class="feat-cell">
@@ -1699,18 +1781,18 @@ brew install --cask portpup</pre>
           </div>
 
           <div class="download-grid">
-            <a class="dl-link" href="https://github.com/xiaokaRepo/PortPup/releases/download/v1.1.0/PortPup-v1.1.0-macos-arm64.zip">
+            <a class="dl-link" href="https://github.com/xiaokaRepo/PortPup/releases/download/v1.2.0/PortPup-v1.2.0-macos-arm64.zip">
               <div>
-                <div class="dl-name">PortPup-v1.1.0-macos-arm64.zip</div>
-                <div class="dl-meta"><span data-lang="zh">Apple Silicon (M1–M4) · 472 KB</span><span data-lang="en">Apple Silicon (M1–M4) · 472 KB</span></div>
+                <div class="dl-name">PortPup-v1.2.0-macos-arm64.zip</div>
+                <div class="dl-meta"><span data-lang="zh">Apple Silicon (M1–M4) · ~480 KB</span><span data-lang="en">Apple Silicon (M1–M4) · ~480 KB</span></div>
               </div>
               <span class="mono">↓</span>
             </a>
 
-            <a class="dl-link" href="https://github.com/xiaokaRepo/PortPup/releases/download/v1.1.0/PortPup-v1.1.0-macos-universal.dmg">
+            <a class="dl-link" href="https://github.com/xiaokaRepo/PortPup/releases/download/v1.2.0/PortPup-v1.2.0-macos-universal.dmg">
               <div>
-                <div class="dl-name">PortPup-v1.1.0-macos-universal.dmg</div>
-                <div class="dl-meta"><span data-lang="zh">Universal (Apple Silicon + Intel) · 942 KB</span><span data-lang="en">Universal (Apple Silicon + Intel) · 942 KB</span></div>
+                <div class="dl-name">PortPup-v1.2.0-macos-universal.dmg</div>
+                <div class="dl-meta"><span data-lang="zh">Universal (Apple Silicon + Intel) · ~950 KB</span><span data-lang="en">Universal (Apple Silicon + Intel) · ~950 KB</span></div>
               </div>
               <span class="mono">↓</span>
             </a>
@@ -1925,6 +2007,8 @@ cp -R dist/PortPup.app /Applications/ && open /Applications/PortPup.app</pre>
         popoverOpen: true,
         colorfulIcon: false,
         showCount: false,
+        simulateTunnels: true,
+        openTunnelId: null,
         lastUpdate: formatNow()
       };
 
@@ -2001,6 +2085,7 @@ cp -R dist/PortPup.app /Applications/ && open /Applications/PortPup.app</pre>
 
         document.getElementById('optColorState').textContent = state.colorfulIcon ? 'ON' : 'OFF';
         document.getElementById('optCountState').textContent = state.showCount ? 'ON' : 'OFF';
+        document.getElementById('optTunnelState').textContent = state.simulateTunnels ? 'ON' : 'OFF';
       }
 
       function setPopoverOpen(open) {
@@ -2034,6 +2119,7 @@ cp -R dist/PortPup.app /Applications/ && open /Applications/PortPup.app</pre>
 
         document.getElementById('optColorLabel').textContent = en ? 'Colorful Watchdog Icon' : '彩色菜单栏看门狗';
         document.getElementById('optCountLabel').textContent = en ? 'Show Port Count Badge' : '显示菜单栏端口计数';
+        document.getElementById('optTunnelLabel').textContent = en ? 'Detected Local Tunnels' : '模拟已安装 tailcat / cloudflared';
         document.getElementById('optResetLabel').textContent = en ? 'Reset Demo Services' : '重置演示服务';
 
         var visible = state.items.filter(function (it) { return !state.hidden.has(it.id); });
@@ -2316,6 +2402,76 @@ cp -R dist/PortPup.app /Applications/ && open /Applications/PortPup.app</pre>
           });
 
           detail.appendChild(actBar);
+
+          if (state.simulateTunnels) {
+            var tStrip = document.createElement('div');
+            tStrip.className = 'pp-tunnel-strip';
+            tStrip.innerHTML =
+              '<div class="pp-tunnel-label">' +
+                '<span style="color:#5eead4;">⇄</span>' +
+                '<span>' + (en ? 'Detected tailcat · cloudflared' : '已检测到 tailcat · cloudflared') + '</span>' +
+              '</div>';
+
+            var tBtn = document.createElement('button');
+            tBtn.type = 'button';
+            tBtn.className = 'pp-tunnel-btn';
+            tBtn.textContent = en ? 'Tunnel ▾' : '内网穿透 ▾';
+
+            var tMenu = document.createElement('div');
+            tMenu.className = 'pp-tunnel-menu' + (state.openTunnelId === it.id ? ' open' : '');
+            tMenu.innerHTML = '<div class="pp-tunnel-menu-hdr">' + (en ? ('Share :' + it.port + ' (zero bundled binary)') : ('分享端口 :' + it.port + '（调用本机工具）')) + '</div>';
+
+            var tunnelActions = [
+              {
+                title: (en ? '▶ Run: tailcat serve ' : '▶ 终端启动: tailcat serve ') + it.port,
+                sub: en ? 'Accountless P2P WireGuard tunnel' : '免账号点对点 WireGuard 隧道',
+                cmd: 'tailcat serve ' + it.port,
+                mode: 'run'
+              },
+              {
+                title: (en ? '▶ Run: cloudflared tunnel :' : '▶ 终端启动: cloudflared 预览 :') + it.port,
+                sub: en ? 'Instant public HTTPS URL' : '生成免安装浏览器公网 HTTPS 链接',
+                cmd: 'cloudflared tunnel --url http://127.0.0.1:' + it.port,
+                mode: 'run'
+              },
+              {
+                title: (en ? '⎘ Copy: tailcat serve ' : '⎘ 复制命令: tailcat serve ') + it.port,
+                sub: en ? 'Copy to clipboard only' : '仅复制命令到剪贴板',
+                cmd: 'tailcat serve ' + it.port,
+                mode: 'copy'
+              }
+            ];
+
+            tunnelActions.forEach(function (ta) {
+              var mi = document.createElement('button');
+              mi.type = 'button';
+              mi.className = 'pp-tunnel-item';
+              mi.innerHTML = '<span>' + ta.title + '</span><span class="pp-tunnel-sub">' + ta.sub + '</span>';
+              mi.addEventListener('click', function (e) {
+                e.stopPropagation();
+                state.openTunnelId = null;
+                if (navigator.clipboard) navigator.clipboard.writeText(ta.cmd).catch(function () {});
+                showToast(
+                  ta.mode === 'run'
+                    ? (en ? 'Launched in Terminal: ' + ta.cmd : '已在终端启动 ' + ta.cmd + '（命令已复制）')
+                    : (en ? 'Copied: ' + ta.cmd : '已复制 ' + ta.cmd)
+                );
+                renderSim();
+              });
+              tMenu.appendChild(mi);
+            });
+
+            tBtn.addEventListener('click', function (e) {
+              e.stopPropagation();
+              state.openTunnelId = state.openTunnelId === it.id ? null : it.id;
+              renderSim();
+            });
+
+            tStrip.appendChild(tBtn);
+            tStrip.appendChild(tMenu);
+            detail.appendChild(tStrip);
+          }
+
           row.appendChild(detail);
         }
 
@@ -2386,6 +2542,18 @@ cp -R dist/PortPup.app /Applications/ && open /Applications/PortPup.app</pre>
         applyStatusIconAppearance();
       });
 
+      document.getElementById('optTunnelSim').addEventListener('click', function (e) {
+        e.stopPropagation();
+        state.simulateTunnels = !state.simulateTunnels;
+        state.openTunnelId = null;
+        renderSim();
+        showToast(
+          state.simulateTunnels
+            ? (isEn() ? 'Simulated tailcat & cloudflared installed' : '已开启本机隧道工具模拟')
+            : (isEn() ? 'Hidden (no local tunnel CLIs)' : '未安装任何工具时界面保持零干扰')
+        );
+      });
+
       document.getElementById('optMenuReset').addEventListener('click', function (e) {
         e.stopPropagation();
         ppGearMenu.classList.remove('open');
@@ -2395,6 +2563,10 @@ cp -R dist/PortPup.app /Applications/ && open /Applications/PortPup.app</pre>
       document.addEventListener('click', function (e) {
         if (!ppGearMenu.contains(e.target) && e.target !== ppGearBtn) {
           ppGearMenu.classList.remove('open');
+        }
+        if (state.openTunnelId !== null) {
+          state.openTunnelId = null;
+          renderSim();
         }
       });
 

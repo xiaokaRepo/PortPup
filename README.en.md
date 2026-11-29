@@ -22,6 +22,14 @@
 </p>
 
 <p align="center">
+  <a href="https://xiaokarepo.github.io/PortPup/"><img src="Assets/demo.gif" width="84%" alt="PortPup Interactive Demo" /></a>
+</p>
+
+<p align="center">
+  <a href="https://xiaokarepo.github.io/PortPup/"><strong>👉 Try the Live Interactive Watchdog Simulator</strong></a>
+</p>
+
+<p align="center">
   <img src="Assets/screenshot-list.jpg" width="46%" alt="PortPup Port List" />
   &nbsp;&nbsp;
   <img src="Assets/screenshot-detail.jpg" width="46%" alt="PortPup Process Inspector" />
@@ -43,6 +51,7 @@
   - **Real LAN IP Copy**: Automatically detects your Mac's local IP (`192.168.x.x`) for `0.0.0.0` / `::` endpoints for instant mobile testing.
   - **Pin to Top & `NEW` Badge**: Pin frequently watched services to the top; processes started within 2 minutes show a `NEW` tag.
   - **One-Click Actions**: Open in Browser, Copy Command, Reveal in Finder, Open in Terminal (Ghostty / Warp / iTerm2 / Terminal), Hide noisy ports, Graceful `SIGTERM`, and two-click `SIGKILL`.
+  - **Zero-Bloat Tunnel Detection**: Detects locally installed `tailcat`, `cloudflared`, `Tailscale`, or `ngrok` on demand and surfaces a one-click Terminal launch menu inside port details—with zero bundled binaries and zero clutter when not installed.
   - **Quick Filters & Shortcuts**: Filter by **All / Dev / LAN / Apps**; `⌘F` search, `⌘R` refresh, `Esc` clear/close.
 - **Native macOS Integration**: Launch at Login, bilingual UI (简体中文 / English), monochrome or colorful Watchdog icon, and optional menu bar port count.
 

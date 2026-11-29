@@ -10,6 +10,7 @@ protocol ProcessRowViewDelegate: AnyObject {
     func rowDidRequestOpenTerminal(_ path: String)
     func rowDidRequestHide(_ item: ResolvedProcessItem)
     func rowDidRequestStop(_ item: ResolvedProcessItem, force: Bool)
+    func rowDidRequestLaunchTunnel(_ tool: DetectedTunnelTool, port: UInt16)
 }
 
 final class ProcessRowView: NSView {
@@ -17,6 +18,7 @@ final class ProcessRowView: NSView {
     private let isExpanded: Bool
     private let isPinned: Bool
     private let lanIPv4: String?
+    private let installedTunnelTools: [DetectedTunnelTool]
     private weak var delegate: ProcessRowViewDelegate?
 
     private var trackingAreaRef: NSTrackingArea?
@@ -28,11 +30,19 @@ final class ProcessRowView: NSView {
     private let quickStopButton = NSButton()
     private let chevronLabel = NSTextField(labelWithString: "")
 
-    init(item: ResolvedProcessItem, isExpanded: Bool, isPinned: Bool, lanIPv4: String?, delegate: ProcessRowViewDelegate?) {
+    init(
+        item: ResolvedProcessItem,
+        isExpanded: Bool,
+        isPinned: Bool,
+        lanIPv4: String?,
+        installedTunnelTools: [DetectedTunnelTool],
+        delegate: ProcessRowViewDelegate?
+    ) {
         self.item = item
         self.isExpanded = isExpanded
         self.isPinned = isPinned
         self.lanIPv4 = lanIPv4
+        self.installedTunnelTools = installedTunnelTools
         self.delegate = delegate
         super.init(frame: .zero)
         translatesAutoresizingMaskIntoConstraints = false
@@ -470,7 +480,68 @@ final class ProcessRowView: NSView {
         stack.addArrangedSubview(actionBar)
         actionBar.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
 
+        if !item.isSystemProtected && !installedTunnelTools.isEmpty {
+            let tunnelBar = buildTunnelHintStrip()
+            stack.addArrangedSubview(tunnelBar)
+            tunnelBar.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
+        }
+
         return wrapper
+    }
+
+    private func buildTunnelHintStrip() -> NSView {
+        let strip = NSView()
+        strip.translatesAutoresizingMaskIntoConstraints = false
+        strip.wantsLayer = true
+        strip.layer?.cornerRadius = 6
+        strip.layer?.backgroundColor = NSColor.systemTeal.withAlphaComponent(0.08).cgColor
+        strip.layer?.borderWidth = 0.5
+        strip.layer?.borderColor = NSColor.systemTeal.withAlphaComponent(0.22).cgColor
+
+        let row = NSStackView()
+        row.orientation = .horizontal
+        row.alignment = .centerY
+        row.spacing = 6
+        row.translatesAutoresizingMaskIntoConstraints = false
+        strip.addSubview(row)
+
+        NSLayoutConstraint.activate([
+            row.topAnchor.constraint(equalTo: strip.topAnchor, constant: 4),
+            row.bottomAnchor.constraint(equalTo: strip.bottomAnchor, constant: -4),
+            row.leadingAnchor.constraint(equalTo: strip.leadingAnchor, constant: 8),
+            row.trailingAnchor.constraint(equalTo: strip.trailingAnchor, constant: -6)
+        ])
+
+        if let sym = NSImage(systemSymbolName: "point.3.connected.trianglepath.dotted", accessibilityDescription: nil) {
+            let imgView = NSImageView(image: sym)
+            imgView.contentTintColor = .systemTeal
+            imgView.translatesAutoresizingMaskIntoConstraints = false
+            NSLayoutConstraint.activate([
+                imgView.widthAnchor.constraint(equalToConstant: 12),
+                imgView.heightAnchor.constraint(equalToConstant: 12)
+            ])
+            row.addArrangedSubview(imgView)
+        }
+
+        let toolNames = installedTunnelTools.map { $0.kind.displayName }.joined(separator: " · ")
+        let hintLabel = NSTextField(labelWithString: L10n.t("已检测到 \(toolNames)", "Detected \(toolNames)"))
+        hintLabel.font = NSFont.systemFont(ofSize: 10.5, weight: .medium)
+        hintLabel.textColor = .secondaryLabelColor
+        hintLabel.lineBreakMode = .byTruncatingTail
+        hintLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        row.addArrangedSubview(hintLabel)
+
+        let spacer = NSView()
+        spacer.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        row.addArrangedSubview(spacer)
+
+        let tunnelBtn = makeSmallActionButton(title: L10n.btnTunnel, symbol: "arrow.up.forward.app", tint: .systemTeal)
+        tunnelBtn.toolTip = L10n.t("使用本机已安装的隧道工具分享端口 :\(item.primaryPort)", "Share port :\(item.primaryPort) using local tunnel CLI")
+        tunnelBtn.target = self
+        tunnelBtn.action = #selector(handleOpenTunnelMenu(_:))
+        row.addArrangedSubview(tunnelBtn)
+
+        return strip
     }
 
     private func addMetaRow(to stack: NSStackView, label: String, value: String, monospaced: Bool, maxLines: Int = 2) {
@@ -690,5 +761,79 @@ final class ProcessRowView: NSView {
 
     @objc private func handleHide() {
         delegate?.rowDidRequestHide(item)
+    }
+
+    @objc private func handleOpenTunnelMenu(_ sender: NSButton) {
+        let port = item.primaryPort
+        let menu = NSMenu()
+
+        let header = NSMenuItem(
+            title: L10n.t("穿透分享端口 :\(port)（零内置，调用本机工具）", "Tunnel port :\(port) (local tools)"),
+            action: nil,
+            keyEquivalent: ""
+        )
+        header.isEnabled = false
+        menu.addItem(header)
+        menu.addItem(.separator())
+
+        for tool in installedTunnelTools {
+            if tool.hasCLI {
+                let runItem = NSMenuItem(
+                    title: L10n.t("▶ 在终端运行: \(tool.kind.commandString(port: port))", "▶ Run in Terminal: \(tool.kind.commandString(port: port))"),
+                    action: #selector(handleLaunchTunnelMenuItem(_:)),
+                    keyEquivalent: ""
+                )
+                runItem.target = self
+                runItem.representedObject = tool
+                runItem.tag = Int(port)
+                runItem.toolTip = tool.kind.shortTagline
+                menu.addItem(runItem)
+
+                let copyItem = NSMenuItem(
+                    title: L10n.t("    复制命令 (\(tool.kind.displayName)) — \(tool.kind.shortTagline)", "    Copy cmd (\(tool.kind.displayName)) — \(tool.kind.shortTagline)"),
+                    action: #selector(handleCopyTunnelMenuItem(_:)),
+                    keyEquivalent: ""
+                )
+                copyItem.target = self
+                copyItem.representedObject = tool
+                copyItem.tag = Int(port)
+                menu.addItem(copyItem)
+            }
+
+            if let appURL = tool.appURL {
+                let appItem = NSMenuItem(
+                    title: L10n.t("↗ 打开 \(tool.kind.displayName).app", "↗ Open \(tool.kind.displayName).app"),
+                    action: #selector(handleOpenAppMenuItem(_:)),
+                    keyEquivalent: ""
+                )
+                appItem.target = self
+                appItem.representedObject = appURL
+                menu.addItem(appItem)
+            }
+
+            menu.addItem(.separator())
+        }
+
+        if let last = menu.items.last, last.isSeparatorItem {
+            menu.removeItem(last)
+        }
+
+        menu.popUp(positioning: nil, at: NSPoint(x: 0, y: sender.bounds.height + 4), in: sender)
+    }
+
+    @objc private func handleLaunchTunnelMenuItem(_ sender: NSMenuItem) {
+        guard let tool = sender.representedObject as? DetectedTunnelTool else { return }
+        delegate?.rowDidRequestLaunchTunnel(tool, port: UInt16(sender.tag))
+    }
+
+    @objc private func handleCopyTunnelMenuItem(_ sender: NSMenuItem) {
+        guard let tool = sender.representedObject as? DetectedTunnelTool else { return }
+        let cmd = tool.kind.commandString(port: UInt16(sender.tag))
+        delegate?.rowDidRequestCopy(cmd, feedback: L10n.t("已复制 \(cmd)", "Copied \(cmd)"))
+    }
+
+    @objc private func handleOpenAppMenuItem(_ sender: NSMenuItem) {
+        guard let url = sender.representedObject as? URL else { return }
+        delegate?.rowDidRequestOpenURL(url)
     }
 }
