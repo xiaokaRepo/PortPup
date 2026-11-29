@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Kubai Line 24x24 Spec: 线条小狗啃骨头 (PortPup) -->
+  <!-- Fluffy Maltese Ears -->
+  <path d="M6.2 5.0 C3.1 4.5 1.7 6.9 2.0 9.8 C2.2 12.2 3.3 13.2 4.8 13.0 C6.5 12.7 7.2 8.0 6.2 5.0 Z"/>
+  <path d="M17.8 5.0 C20.9 4.5 22.3 6.9 22.0 9.8 C21.8 12.2 20.7 13.2 19.2 13.0 C17.5 12.7 16.8 8.0 17.8 5.0 Z"/>
+  <!-- Fluffy Maltese Head -->
+  <path fill="#ffffff" stroke="none" d="M12 3.6 C16.5 3.6 18.9 6.4 18.7 10.8 C18.6 14.5 15.8 16.4 12 16.4 C8.2 16.4 5.4 14.5 5.3 10.8 C5.1 6.4 7.5 3.6 12 3.6 Z"/>
+  <path d="M12 3.6 C16.5 3.6 18.9 6.4 18.7 10.8 C18.6 14.5 15.8 16.4 12 16.4 C8.2 16.4 5.4 14.5 5.3 10.8 C5.1 6.4 7.5 3.6 12 3.6 Z"/>
+  <!-- Wide-set tiny dot eyes, cute nose & 'w' upper lip -->
+  <circle cx="8.8" cy="9.7" r="0.92" fill="currentColor" stroke="none"/>
+  <circle cx="15.2" cy="9.7" r="0.92" fill="currentColor" stroke="none"/>
+  <ellipse cx="12" cy="10.8" rx="1.05" ry="0.75" fill="currentColor" stroke="none"/>
+  <path stroke-width="1.2" d="M10.2 12.7 C10.75 13.45 11.5 13.35 12 12.5 C12.5 13.35 13.25 13.45 13.8 12.7"/>
+  <!-- Cartoon Dog Bone chomped in mouth -->
+  <g transform="translate(12 17.6) rotate(-5.5)">
+    <path fill="#ffffff" d="M-2.75 -1.48 L2.75 -1.48 C3.57 -3.46 5.61 -2.96 5.61 -1.33 C5.61 -0.41 4.91 -0.18 4.35 0 C4.91 0.18 5.61 0.41 5.61 1.33 C5.61 2.96 3.57 3.46 2.75 1.48 L-2.75 1.48 C-3.57 3.46 -5.61 2.96 -5.61 1.33 C-5.61 0.41 -4.91 0.18 -4.35 0 C-4.91 -0.18 -5.61 -0.41 -5.61 -1.33 C-5.61 -2.96 -3.57 -3.46 -2.75 -1.48 Z"/>
+  </g>
+</svg>

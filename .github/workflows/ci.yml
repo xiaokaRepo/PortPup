@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    name: Build & Verify (macOS Universal)
+    runs-on: macos-15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show Swift version
+        run: swift --version
+
+      - name: Build Apple Silicon (arm64)
+        run: |
+          chmod +x scripts/build_app.sh
+          ./scripts/build_app.sh --arch arm64 --version 0.0.0-ci
+
+      - name: Build Universal (arm64 + x86_64)
+        run: ./scripts/build_app.sh --arch universal --version 0.0.0-ci
+
+      - name: Smoke test libproc scanner
+        run: ./dist/PortPup.app/Contents/MacOS/PortPup --dump-ports

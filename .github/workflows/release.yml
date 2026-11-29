@@ -1,0 +1,73 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (e.g. v1.0.0)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build & Publish macOS Release
+    runs-on: macos-15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Resolve version tag
+        id: meta
+        run: |
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+            TAG="${{ github.event.inputs.tag }}"
+          else
+            TAG="${GITHUB_REF_NAME}"
+          fi
+          VERSION="${TAG#v}"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+
+      - name: Build Apple Silicon (arm64) package
+        run: |
+          chmod +x scripts/build_app.sh
+          ./scripts/build_app.sh --arch arm64 --version "${{ steps.meta.outputs.version }}" --package-release
+
+      - name: Build Universal (arm64 + x86_64) ZIP & DMG
+        run: |
+          ./scripts/build_app.sh --arch universal --version "${{ steps.meta.outputs.version }}" --package-release
+
+      - name: Generate SHA-256 checksums
+        run: |
+          cd dist
+          shasum -a 256 PortPup-*.zip PortPup-*.dmg > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: PortPup ${{ steps.meta.outputs.tag }}
+          generate_release_notes: true
+          draft: false
+          prerelease: ${{ contains(steps.meta.outputs.tag, '-') }}
+          files: |
+            dist/PortPup-*.zip
+            dist/PortPup-*.dmg
+            dist/SHA256SUMS.txt
+          body: |
+            ## 🐶 PortPup ${{ steps.meta.outputs.tag }}
+
+            Ultra-lightweight native macOS menu bar port manager (~650 KB `.app`, zero Electron / Node.js bloat).
+
+            ### Downloads
+            - **`PortPup-v${{ steps.meta.outputs.version }}-macos-arm64.zip`** — Apple Silicon (M1 / M2 / M3 / M4) smallest build
+            - **`PortPup-v${{ steps.meta.outputs.version }}-macos-universal.dmg`** / **`.zip`** — Universal (Apple Silicon + Intel)
+
+            > **Note on ad-hoc signing:** If macOS Gatekeeper warns on first launch, right-click `PortPup.app` → **Open**, or run `xattr -cr /Applications/PortPup.app`.
