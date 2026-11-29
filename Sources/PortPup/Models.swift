@@ -105,6 +105,15 @@ struct ResolvedProcessItem: Identifiable {
         "\(processName)|\(displayName)|\(primaryPort)"
     }
 
+    var pinSignature: String {
+        "\(processName)|\(displayName)"
+    }
+
+    var isRecentlyStarted: Bool {
+        guard let startTime else { return false }
+        return Date().timeIntervalSince(startTime) < 120
+    }
+
     var primaryPort: UInt16 {
         endpoints.first?.port ?? 0
     }
@@ -172,6 +181,7 @@ struct ResolvedProcessItem: Identifiable {
 struct ScanSnapshot {
     let items: [ResolvedProcessItem]
     let scannedAt: Date
+    let lanIPv4: String?
 
     var devCount: Int {
         items.filter { $0.category == .devService }.count

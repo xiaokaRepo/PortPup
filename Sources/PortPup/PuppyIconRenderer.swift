@@ -27,18 +27,18 @@ final class PuppyIconRenderer {
     var defaultStatusImage: NSImage {
         if isColorfulMenuBarEnabled {
             if let cached = cachedIdleColorful { return cached }
-            let img = renderMenuBarFrame(headTiltDeg: 0, earWiggleDeg: 0, boneChewDeg: 0, boneChewY: 0, happyEyes: false, colorful: true)
+            let img = renderMenuBarFrame(doorSwing: 0, pupHopY: 0, earWiggleDeg: 0, tailWagDeg: 0, happyEyes: false, colorful: true)
             cachedIdleColorful = img
             return img
         } else {
             if let cached = cachedIdleTemplate { return cached }
-            let img = renderMenuBarFrame(headTiltDeg: 0, earWiggleDeg: 0, boneChewDeg: 0, boneChewY: 0, happyEyes: false, colorful: false)
+            let img = renderMenuBarFrame(doorSwing: 0, pupHopY: 0, earWiggleDeg: 0, tailWagDeg: 0, happyEyes: false, colorful: false)
             cachedIdleTemplate = img
             return img
         }
     }
 
-    /// Triggers Kubai Line damped-spring chewing & ear-wiggle motion on click (~460ms, stays strictly inside 0..24).
+    /// Triggers Watchdog click animation (~460ms damped spring): door nudges open, puppy perks up, wags ears/tail, and smiles.
     func triggerClickAnimation(on button: NSStatusBarButton?) {
         guard let button else { return }
         animationTimer?.invalidate()
@@ -61,19 +61,18 @@ final class PuppyIconRenderer {
             }
 
             let p = elapsed / duration
-            // Kubai damped spring envelope: snappy start, smooth settle to 0 velocity
             let decay = pow(1.0 - p, 1.8)
-            let headDeg = CGFloat(sin(p * .pi * 2.0) * decay * 5.0)
-            let earDeg = CGFloat(sin(p * .pi * 3.0) * decay * 11.5)
-            let boneDeg = CGFloat(sin(p * .pi * 4.0) * decay * 8.0)
-            let boneY = CGFloat(-abs(sin(p * .pi * 3.0)) * decay * 0.65)
+            let doorSwing = CGFloat(sin(p * .pi * 1.5) * decay * 1.1)
+            let pupHopY = CGFloat(-abs(sin(p * .pi * 2.0)) * decay * 0.85)
+            let earDeg = CGFloat(sin(p * .pi * 3.0) * decay * 12.0)
+            let tailDeg = CGFloat(sin(p * .pi * 4.0) * decay * 18.0)
             let happyEyes = p > 0.08 && p < 0.46
 
             btn.image = self.renderMenuBarFrame(
-                headTiltDeg: headDeg,
+                doorSwing: doorSwing,
+                pupHopY: pupHopY,
                 earWiggleDeg: earDeg,
-                boneChewDeg: boneDeg,
-                boneChewY: boneY,
+                tailWagDeg: tailDeg,
                 happyEyes: happyEyes,
                 colorful: colorful
             )
@@ -82,34 +81,34 @@ final class PuppyIconRenderer {
         animationTimer = timer
     }
 
-    /// Renders our Kubai-Line-spec (24×24 grid, round caps/joins) 线条小狗啃骨头 for macOS menu bar.
+    /// Renders the 24×24 Watchdog icon (half-open door + cute 线条小狗) into a crisp 24×18 menu bar icon.
     func renderMenuBarFrame(
-        headTiltDeg: CGFloat,
+        doorSwing: CGFloat,
+        pupHopY: CGFloat,
         earWiggleDeg: CGFloat,
-        boneChewDeg: CGFloat,
-        boneChewY: CGFloat,
+        tailWagDeg: CGFloat,
         happyEyes: Bool,
         colorful: Bool = false
     ) -> NSImage {
-        let size = NSSize(width: 22, height: 18)
+        let size = NSSize(width: 24, height: 18)
         let image = NSImage(size: size, flipped: true) { rect in
             guard let ctx = NSGraphicsContext.current?.cgContext else { return false }
             ctx.saveGState()
 
-            let scale = min(rect.width, rect.height) / 23.0
+            let scale = min(rect.width, rect.height) / 22.8
             let offsetX = (rect.width - 24.0 * scale) / 2.0
             let offsetY = (rect.height - 24.0 * scale) / 2.0
             ctx.translateBy(x: offsetX, y: offsetY)
             ctx.scaleBy(x: scale, y: scale)
 
-            self.drawMalteseBoneIcon(
+            self.drawWatchdogIcon(
                 ctx: ctx,
-                headTiltDeg: headTiltDeg,
+                doorSwing: doorSwing,
+                pupHopY: pupHopY,
                 earWiggleDeg: earWiggleDeg,
-                boneChewDeg: boneChewDeg,
-                boneChewY: boneChewY,
+                tailWagDeg: tailWagDeg,
                 happyEyes: happyEyes,
-                strokeWidth: 1.65,
+                strokeWidth: 1.4,
                 colorful: colorful
             )
 
@@ -120,7 +119,7 @@ final class PuppyIconRenderer {
         return image
     }
 
-    /// Renders the matching 线条小狗啃骨头 emblem (white fluffy Maltese + rosy cheeks + cream bone) for Popover & AppIcon.
+    /// Renders the high-res colored Watchdog emblem (half-open cozy doorway + fluffy line-puppy) for Popover & AppIcon.
     func renderEmblemImage(size: CGSize, withBackground: Bool) -> NSImage {
         NSImage(size: size, flipped: true) { rect in
             guard let ctx = NSGraphicsContext.current?.cgContext else { return false }
@@ -133,12 +132,12 @@ final class PuppyIconRenderer {
                     yRadius: cornerRadius
                 )
                 let bgGrad = NSGradient(colors: [
-                    NSColor(calibratedRed: 0.99, green: 0.955, blue: 0.91, alpha: 1.0),
-                    NSColor(calibratedRed: 0.96, green: 0.895, blue: 0.83, alpha: 1.0)
+                    NSColor(calibratedRed: 0.99, green: 0.96, blue: 0.91, alpha: 1.0),
+                    NSColor(calibratedRed: 0.95, green: 0.89, blue: 0.81, alpha: 1.0)
                 ])
                 bgGrad?.draw(in: bgPath, angle: 90)
 
-                NSColor(calibratedRed: 0.88, green: 0.79, blue: 0.70, alpha: 0.55).setStroke()
+                NSColor(calibratedRed: 0.86, green: 0.77, blue: 0.67, alpha: 0.55).setStroke()
                 bgPath.lineWidth = rect.width * 0.012
                 bgPath.stroke()
             }
@@ -150,14 +149,14 @@ final class PuppyIconRenderer {
             ctx.translateBy(x: tx, y: ty)
             ctx.scaleBy(x: scale, y: scale)
 
-            self.drawMalteseBoneIcon(
+            self.drawWatchdogIcon(
                 ctx: ctx,
-                headTiltDeg: 0,
+                doorSwing: 0,
+                pupHopY: 0,
                 earWiggleDeg: 0,
-                boneChewDeg: 0,
-                boneChewY: 0,
+                tailWagDeg: 0,
                 happyEyes: false,
-                strokeWidth: 1.65,
+                strokeWidth: 1.35,
                 colorful: true
             )
 
@@ -166,161 +165,253 @@ final class PuppyIconRenderer {
         }
     }
 
-    /// Core Kubai-Line 24×24 drawing routine for 线条小狗啃骨头 (Maltese puppy chewing a bone).
-    private func drawMalteseBoneIcon(
+    // MARK: - Core 24×24 Drawing: 半开的门 + 看门线条小狗
+
+    private func drawWatchdogIcon(
         ctx: CGContext,
-        headTiltDeg: CGFloat,
+        doorSwing: CGFloat,
+        pupHopY: CGFloat,
         earWiggleDeg: CGFloat,
-        boneChewDeg: CGFloat,
-        boneChewY: CGFloat,
+        tailWagDeg: CGFloat,
         happyEyes: Bool,
         strokeWidth s: CGFloat,
         colorful: Bool
     ) {
         let inkColor = colorful
-            ? NSColor(calibratedRed: 0.17, green: 0.15, blue: 0.14, alpha: 1.0)
+            ? NSColor(calibratedRed: 0.19, green: 0.16, blue: 0.15, alpha: 1.0)
             : NSColor.black
+        let doorInteriorGlow = NSColor(calibratedRed: 1.0, green: 0.90, blue: 0.60, alpha: 1.0)
+        let doorLeafColor = NSColor(calibratedRed: 0.44, green: 0.56, blue: 0.80, alpha: 1.0)
+        let knobColor = NSColor(calibratedRed: 1.0, green: 0.84, blue: 0.36, alpha: 1.0)
         let furFill = NSColor(calibratedRed: 1.0, green: 0.996, blue: 0.99, alpha: 1.0)
-        let earFill = NSColor(calibratedRed: 0.995, green: 0.975, blue: 0.955, alpha: 1.0)
-        let boneFill = NSColor(calibratedRed: 1.0, green: 0.92, blue: 0.74, alpha: 1.0)
-        let blushColor = NSColor(calibratedRed: 1.0, green: 0.54, blue: 0.62, alpha: 0.55)
+        let earFill = NSColor(calibratedRed: 0.99, green: 0.965, blue: 0.94, alpha: 1.0)
+        let blushColor = NSColor(calibratedRed: 1.0, green: 0.54, blue: 0.63, alpha: 0.58)
 
+        // 1. Half-open Doorway (left side: x 3.2..13.4, y 3.0..20.6)
+        let framePath = NSBezierPath()
+        framePath.move(to: NSPoint(x: 3.3, y: 20.6))
+        framePath.line(to: NSPoint(x: 3.3, y: 4.4))
+        framePath.curve(to: NSPoint(x: 4.7, y: 3.0), controlPoint1: NSPoint(x: 3.3, y: 3.5), controlPoint2: NSPoint(x: 3.8, y: 3.0))
+        framePath.line(to: NSPoint(x: 11.9, y: 3.0))
+        framePath.curve(to: NSPoint(x: 13.3, y: 4.4), controlPoint1: NSPoint(x: 12.8, y: 3.0), controlPoint2: NSPoint(x: 13.3, y: 3.5))
+        framePath.line(to: NSPoint(x: 13.3, y: 20.6))
+
+        // Inner door leaf swinging open (hinged neatly inside the left jamb)
+        let leafRightX = max(7.0, 9.3 - doorSwing)
+        let leafTopY: CGFloat = 4.9 + doorSwing * 0.3
+        let leafBotY: CGFloat = 18.7 - doorSwing * 0.3
+
+        let doorLeaf = NSBezierPath()
+        doorLeaf.move(to: NSPoint(x: 3.3, y: 20.6))
+        doorLeaf.line(to: NSPoint(x: 3.3, y: 4.2))
+        doorLeaf.line(to: NSPoint(x: leafRightX, y: leafTopY))
+        doorLeaf.line(to: NSPoint(x: leafRightX, y: leafBotY))
+        doorLeaf.close()
+
+        if colorful {
+            let openingRect = NSBezierPath()
+            openingRect.move(to: NSPoint(x: 3.3, y: 20.6))
+            openingRect.line(to: NSPoint(x: 3.3, y: 4.4))
+            openingRect.curve(to: NSPoint(x: 4.7, y: 3.0), controlPoint1: NSPoint(x: 3.3, y: 3.5), controlPoint2: NSPoint(x: 3.8, y: 3.0))
+            openingRect.line(to: NSPoint(x: 11.9, y: 3.0))
+            openingRect.curve(to: NSPoint(x: 13.3, y: 4.4), controlPoint1: NSPoint(x: 12.8, y: 3.0), controlPoint2: NSPoint(x: 13.3, y: 3.5))
+            openingRect.line(to: NSPoint(x: 13.3, y: 20.6))
+            openingRect.close()
+            doorInteriorGlow.setFill()
+            openingRect.fill()
+
+            doorLeafColor.setFill()
+            doorLeaf.fill()
+        }
+
+        inkColor.setStroke()
+        framePath.lineWidth = s
+        framePath.lineCapStyle = .round
+        framePath.lineJoinStyle = .round
+        framePath.stroke()
+
+        doorLeaf.lineWidth = s
+        doorLeaf.lineCapStyle = .round
+        doorLeaf.lineJoinStyle = .round
+        doorLeaf.stroke()
+
+        // Doorknob dot
+        let knobX = leafRightX - 1.75
+        let knobY: CGFloat = 11.8
+        if colorful {
+            knobColor.setFill()
+        } else {
+            inkColor.setFill()
+        }
+        NSBezierPath(ovalIn: NSRect(x: knobX - 0.78, y: knobY - 0.78, width: 1.56, height: 1.56)).fill()
+
+        // Threshold floor line
+        let floor = NSBezierPath()
+        floor.move(to: NSPoint(x: 2.2, y: 20.6))
+        floor.line(to: NSPoint(x: 21.8, y: 20.6))
+        inkColor.setStroke()
+        floor.lineWidth = s
+        floor.lineCapStyle = .round
+        floor.stroke()
+
+        // 2. Cute Sitting 线条小狗 Guarding the Threshold (right side: x 10.2..22.0)
         ctx.saveGState()
-        ctx.translateBy(x: 12.0, y: 12.5)
-        ctx.rotate(by: headTiltDeg * .pi / 180.0)
-        ctx.translateBy(x: -12.0, y: -12.5)
+        ctx.translateBy(x: 0, y: pupHopY)
 
-        let headPath = makeFluffyHeadPath()
-        let leftEarPath = makeFluffyEarPath(isLeft: true)
-        let rightEarPath = makeFluffyEarPath(isLeft: false)
+        // 2a. Little wagging tail behind puppy's back
+        ctx.saveGState()
+        let tailRoot = CGPoint(x: 19.3, y: 18.4)
+        ctx.translateBy(x: tailRoot.x, y: tailRoot.y)
+        ctx.rotate(by: tailWagDeg * .pi / 180.0)
+        ctx.translateBy(x: -tailRoot.x, y: -tailRoot.y)
+        let tailPath = NSBezierPath()
+        tailPath.move(to: NSPoint(x: 19.1, y: 18.6))
+        tailPath.curve(
+            to: NSPoint(x: 21.6, y: 15.8),
+            controlPoint1: NSPoint(x: 20.7, y: 18.4),
+            controlPoint2: NSPoint(x: 21.8, y: 17.1)
+        )
+        inkColor.setStroke()
+        tailPath.lineWidth = s * 0.9
+        tailPath.lineCapStyle = .round
+        tailPath.stroke()
+        ctx.restoreGState()
 
-        // 1. Fluffy Maltese Cloud Ears (drawn right behind/alongside head in Kubai outer-stroke order)
-        drawFluffyEar(
+        // 2b. Sitting puppy body + head drawn as a seamless cute Maltese silhouette!
+        let bodyPath = NSBezierPath()
+        bodyPath.move(to: NSPoint(x: 13.0, y: 20.6))
+        bodyPath.curve(
+            to: NSPoint(x: 13.5, y: 14.8),
+            controlPoint1: NSPoint(x: 12.8, y: 18.2),
+            controlPoint2: NSPoint(x: 13.0, y: 15.8)
+        )
+        bodyPath.line(to: NSPoint(x: 18.7, y: 14.8))
+        bodyPath.curve(
+            to: NSPoint(x: 19.2, y: 20.6),
+            controlPoint1: NSPoint(x: 19.2, y: 15.8),
+            controlPoint2: NSPoint(x: 19.4, y: 18.2)
+        )
+        bodyPath.close()
+
+        if colorful {
+            furFill.setFill()
+            bodyPath.fill()
+        } else {
+            ctx.saveGState()
+            ctx.setBlendMode(.clear)
+            bodyPath.fill()
+            ctx.restoreGState()
+        }
+        inkColor.setStroke()
+        bodyPath.lineWidth = s
+        bodyPath.lineCapStyle = .round
+        bodyPath.lineJoinStyle = .round
+        bodyPath.stroke()
+
+        // Tiny front legs split line
+        let pawLine = NSBezierPath()
+        pawLine.move(to: NSPoint(x: 16.1, y: 18.4))
+        pawLine.line(to: NSPoint(x: 16.1, y: 20.5))
+        pawLine.lineWidth = s * 0.72
+        pawLine.lineCapStyle = .round
+        pawLine.stroke()
+
+        // 2c. Cute Droopy Teardrop Maltese Ears (flaring outward at bottom, hanging beside cheeks!)
+        let leftEar = makeGuardPupEar(isLeft: true)
+        let rightEar = makeGuardPupEar(isLeft: false)
+
+        drawPupEar(
             ctx: ctx,
-            path: leftEarPath,
-            pivot: CGPoint(x: 5.5, y: 6.2),
+            path: leftEar,
+            pivot: CGPoint(x: 12.8, y: 8.6),
             angleDeg: earWiggleDeg,
             strokeWidth: s,
             inkColor: inkColor,
             fillColor: colorful ? earFill : nil
         )
-        drawFluffyEar(
+        drawPupEar(
             ctx: ctx,
-            path: rightEarPath,
-            pivot: CGPoint(x: 18.5, y: 6.2),
+            path: rightEar,
+            pivot: CGPoint(x: 19.4, y: 8.6),
             angleDeg: -earWiggleDeg,
             strokeWidth: s,
             inkColor: inkColor,
             fillColor: colorful ? earFill : nil
         )
 
-        // 2. Fluffy Maltese Head (Primary)
+        // 2d. Bun-shaped Chubby Maltese Head (narrower crown, wider plump cheeks!)
+        let headPath = makeGuardPupHead()
         if colorful {
-            // Kubai outside-outline technique: stroke at 2*s first, then fill on top so interior stays spacious!
-            inkColor.setStroke()
-            headPath.lineWidth = s * 1.9
-            headPath.lineCapStyle = .round
-            headPath.lineJoinStyle = .round
-            headPath.stroke()
-
             furFill.setFill()
             headPath.fill()
         } else {
             ctx.saveGState()
             ctx.setBlendMode(.clear)
             headPath.fill()
-            ctx.restoreGState()
-
-            inkColor.setStroke()
-            headPath.lineWidth = s
-            headPath.lineCapStyle = .round
-            headPath.lineJoinStyle = .round
+            headPath.lineWidth = s + 0.55
             headPath.stroke()
+            ctx.restoreGState()
+        }
+        inkColor.setStroke()
+        headPath.lineWidth = s
+        headPath.lineCapStyle = .round
+        headPath.lineJoinStyle = .round
+        headPath.stroke()
+
+        // Erase the chin stroke softly over the chest center in colorful mode for that fluffy Maltese look!
+        if colorful {
+            furFill.setFill()
+            let chestBlend = NSBezierPath(ovalIn: NSRect(x: 14.3, y: 14.4, width: 3.6, height: 1.9))
+            chestBlend.fill()
         }
 
-        // 3. Cute Rosy Cheeks (colorful mode only)
+        // 2e. Rosy Cheeks (colorful mode)
         if colorful {
             blushColor.setFill()
-            NSBezierPath(ovalIn: NSRect(x: 6.3, y: 10.9, width: 2.1, height: 1.35)).fill()
-            NSBezierPath(ovalIn: NSRect(x: 15.6, y: 10.9, width: 2.1, height: 1.35)).fill()
+            NSBezierPath(ovalIn: NSRect(x: 12.2, y: 12.2, width: 1.65, height: 1.0)).fill()
+            NSBezierPath(ovalIn: NSRect(x: 18.35, y: 12.2, width: 1.65, height: 1.0)).fill()
         }
 
-        // 4. Signature 线条小狗 Wide-Set Cute Dot Eyes (Detail)
+        // 2f. Signature Wide-Set Tiny Dot Eyes (or happy ^ ^ on click)
         if happyEyes {
             inkColor.setStroke()
-            for cx in [8.8, 15.2] as [CGFloat] {
+            for cx in [14.2, 18.0] as [CGFloat] {
                 let arc = NSBezierPath()
-                arc.move(to: NSPoint(x: cx - 1.15, y: 10.2))
+                arc.move(to: NSPoint(x: cx - 0.8, y: 11.4))
                 arc.curve(
-                    to: NSPoint(x: cx + 1.15, y: 10.2),
-                    controlPoint1: NSPoint(x: cx - 0.55, y: 8.7),
-                    controlPoint2: NSPoint(x: cx + 0.55, y: 8.7)
+                    to: NSPoint(x: cx + 0.8, y: 11.4),
+                    controlPoint1: NSPoint(x: cx - 0.4, y: 10.2),
+                    controlPoint2: NSPoint(x: cx + 0.4, y: 10.2)
                 )
-                arc.lineWidth = s * 0.85
+                arc.lineWidth = s * 0.72
                 arc.lineCapStyle = .round
                 arc.stroke()
             }
         } else {
             inkColor.setFill()
-            let eyeR: CGFloat = 0.92
-            NSBezierPath(ovalIn: NSRect(x: 8.8 - eyeR, y: 9.7 - eyeR, width: eyeR * 2, height: eyeR * 2)).fill()
-            NSBezierPath(ovalIn: NSRect(x: 15.2 - eyeR, y: 9.7 - eyeR, width: eyeR * 2, height: eyeR * 2)).fill()
+            let eyeR: CGFloat = 0.7
+            NSBezierPath(ovalIn: NSRect(x: 14.2 - eyeR, y: 11.1 - eyeR, width: eyeR * 2, height: eyeR * 2)).fill()
+            NSBezierPath(ovalIn: NSRect(x: 18.0 - eyeR, y: 11.1 - eyeR, width: eyeR * 2, height: eyeR * 2)).fill()
         }
 
-        // 5. Tiny Cute Nose + Delicate 'w' Upper Lip
+        // 2g. Tiny Cute Nose + Delicate Thin 'w' Puppy Smile
         inkColor.setFill()
-        NSBezierPath(ovalIn: NSRect(x: 12.0 - 1.05, y: 10.8 - 0.75, width: 2.1, height: 1.5)).fill()
+        NSBezierPath(ovalIn: NSRect(x: 16.1 - 0.8, y: 12.0 - 0.54, width: 1.6, height: 1.08)).fill()
 
         let mouth = NSBezierPath()
-        mouth.move(to: NSPoint(x: 10.2, y: 12.7))
-        mouth.curve(to: NSPoint(x: 12.0, y: 12.5), controlPoint1: NSPoint(x: 10.75, y: 13.45), controlPoint2: NSPoint(x: 11.5, y: 13.35))
-        mouth.curve(to: NSPoint(x: 13.8, y: 12.7), controlPoint1: NSPoint(x: 12.5, y: 13.35), controlPoint2: NSPoint(x: 13.25, y: 13.45))
+        mouth.move(to: NSPoint(x: 14.9, y: 13.4))
+        mouth.curve(to: NSPoint(x: 16.1, y: 13.25), controlPoint1: NSPoint(x: 15.25, y: 13.95), controlPoint2: NSPoint(x: 15.8, y: 13.85))
+        mouth.curve(to: NSPoint(x: 17.3, y: 13.4), controlPoint1: NSPoint(x: 16.4, y: 13.85), controlPoint2: NSPoint(x: 16.95, y: 13.95))
         inkColor.setStroke()
-        mouth.lineWidth = s * 0.72
+        mouth.lineWidth = s * 0.54
         mouth.lineCapStyle = .round
         mouth.lineJoinStyle = .round
         mouth.stroke()
 
-        // 6. Plump Cartoon Dog Bone Chomped in Its Mouth! (Kubai occ cutout + roomy interior + playful chew wiggle)
-        ctx.saveGState()
-        let boneCenter = CGPoint(x: 12.0, y: 17.6 + boneChewY)
-        ctx.translateBy(x: boneCenter.x, y: boneCenter.y)
-        ctx.rotate(by: (-5.5 + boneChewDeg) * .pi / 180.0)
-
-        let bonePath = makeKubaiLineBonePath(halfShaft: 3.35, shaftHalfH: 1.48, knobR: 1.85)
-
-        if colorful {
-            // Kubai outside-outline trick: crisp dark outline outside, plump cream bone inside!
-            inkColor.setStroke()
-            bonePath.lineWidth = s * 1.85
-            bonePath.lineCapStyle = .round
-            bonePath.lineJoinStyle = .round
-            bonePath.stroke()
-
-            boneFill.setFill()
-            bonePath.fill()
-        } else {
-            // Kubai `occ` cutout clears the chin line cleanly behind the bone
-            ctx.saveGState()
-            ctx.setBlendMode(.clear)
-            bonePath.fill()
-            bonePath.lineWidth = s + 1.0
-            bonePath.lineJoinStyle = .round
-            bonePath.stroke()
-            ctx.restoreGState()
-
-            inkColor.setStroke()
-            bonePath.lineWidth = s * 0.92
-            bonePath.lineCapStyle = .round
-            bonePath.lineJoinStyle = .round
-            bonePath.stroke()
-        }
-        ctx.restoreGState()
-
         ctx.restoreGState()
     }
 
-    private func drawFluffyEar(
+    private func drawPupEar(
         ctx: CGContext,
         path: NSBezierPath,
         pivot: CGPoint,
@@ -336,7 +427,7 @@ final class PuppyIconRenderer {
 
         if let fillColor {
             inkColor.setStroke()
-            path.lineWidth = s * 1.9
+            path.lineWidth = s * 1.85
             path.lineCapStyle = .round
             path.lineJoinStyle = .round
             path.stroke()
@@ -344,6 +435,13 @@ final class PuppyIconRenderer {
             fillColor.setFill()
             path.fill()
         } else {
+            ctx.saveGState()
+            ctx.setBlendMode(.clear)
+            path.fill()
+            path.lineWidth = s + 0.55
+            path.stroke()
+            ctx.restoreGState()
+
             inkColor.setStroke()
             path.lineWidth = s
             path.lineCapStyle = .round
@@ -353,126 +451,55 @@ final class PuppyIconRenderer {
         ctx.restoreGState()
     }
 
-    // MARK: - Kubai 24×24 Geometry Paths
-
-    /// Soft, chubby Maltese puppy head (outer x: 4.5..19.5, y: 2.8..17.0).
-    private func makeFluffyHeadPath() -> NSBezierPath {
+    private func makeGuardPupHead() -> NSBezierPath {
+        // Maltese bun-shaped head: narrower rounded crown (y 7.6), plump wide cheeks (x 11.6..20.6, y 12.6)
         let p = NSBezierPath()
-        p.move(to: NSPoint(x: 12.0, y: 3.6))
-        // Right crown -> wide fluffy Maltese cheek
+        p.move(to: NSPoint(x: 16.1, y: 7.6))
         p.curve(
-            to: NSPoint(x: 18.7, y: 10.8),
-            controlPoint1: NSPoint(x: 16.5, y: 3.6),
-            controlPoint2: NSPoint(x: 18.9, y: 6.4)
+            to: NSPoint(x: 20.5, y: 12.5),
+            controlPoint1: NSPoint(x: 18.8, y: 7.6),
+            controlPoint2: NSPoint(x: 20.4, y: 10.2)
         )
-        // Right cheek -> chin
         p.curve(
-            to: NSPoint(x: 12.0, y: 16.4),
-            controlPoint1: NSPoint(x: 18.6, y: 14.5),
-            controlPoint2: NSPoint(x: 15.8, y: 16.4)
+            to: NSPoint(x: 16.1, y: 15.4),
+            controlPoint1: NSPoint(x: 20.6, y: 14.5),
+            controlPoint2: NSPoint(x: 18.8, y: 15.4)
         )
-        // Chin -> left fluffy cheek
         p.curve(
-            to: NSPoint(x: 5.3, y: 10.8),
-            controlPoint1: NSPoint(x: 8.2, y: 16.4),
-            controlPoint2: NSPoint(x: 5.4, y: 14.5)
+            to: NSPoint(x: 11.7, y: 12.5),
+            controlPoint1: NSPoint(x: 13.4, y: 15.4),
+            controlPoint2: NSPoint(x: 11.6, y: 14.5)
         )
-        // Left cheek -> crown
         p.curve(
-            to: NSPoint(x: 12.0, y: 3.6),
-            controlPoint1: NSPoint(x: 5.1, y: 6.4),
-            controlPoint2: NSPoint(x: 7.5, y: 3.6)
+            to: NSPoint(x: 16.1, y: 7.6),
+            controlPoint1: NSPoint(x: 11.8, y: 10.2),
+            controlPoint2: NSPoint(x: 13.4, y: 7.6)
         )
         p.close()
         return p
     }
 
-    /// Plump, bouncy Maltese cloud-like floppy ear (sits cleanly beside the cheek!).
-    private func makeFluffyEarPath(isLeft: Bool) -> NSBezierPath {
+    private func makeGuardPupEar(isLeft: Bool) -> NSBezierPath {
         let p = NSBezierPath()
         let s: CGFloat = isLeft ? 1.0 : -1.0
-        let x: (CGFloat) -> CGFloat = { dx in 12.0 - s * dx }
+        let x: (CGFloat) -> CGFloat = { dx in 16.1 - s * dx }
 
-        p.move(to: NSPoint(x: x(5.8), y: 5.0))
-        // Outer puffy ear curve
+        // Droopy puppy ears: attached at upper-sides (x 2.9, y 8.7), flaring outward & drooping down to y 14.2!
+        p.move(to: NSPoint(x: x(2.9), y: 8.7))
         p.curve(
-            to: NSPoint(x: x(10.0), y: 9.8),
-            controlPoint1: NSPoint(x: x(8.9), y: 4.5),
-            controlPoint2: NSPoint(x: x(10.3), y: 6.9)
-        )
-        // Bottom plump cloud lobe
-        p.curve(
-            to: NSPoint(x: x(7.2), y: 13.0),
-            controlPoint1: NSPoint(x: x(9.8), y: 12.2),
-            controlPoint2: NSPoint(x: x(8.7), y: 13.2)
-        )
-        // Inner ear returning behind cheek
-        p.curve(
-            to: NSPoint(x: x(5.8), y: 5.0),
-            controlPoint1: NSPoint(x: x(5.5), y: 12.7),
-            controlPoint2: NSPoint(x: x(4.8), y: 8.0)
-        )
-        p.close()
-        return p
-    }
-
-    /// Roomy, plump cartoon dog bone silhouette (clear crisp interior even at 18pt!).
-    private func makeKubaiLineBonePath(halfShaft l: CGFloat, shaftHalfH h: CGFloat, knobR r: CGFloat) -> NSBezierPath {
-        let p = NSBezierPath()
-        let ky = r * 0.72
-        let kx = l + r * 0.22
-
-        p.move(to: NSPoint(x: -l * 0.82, y: -h))
-        p.line(to: NSPoint(x: l * 0.82, y: -h))
-
-        // Top-right knob
-        p.curve(
-            to: NSPoint(x: kx + r, y: -ky),
-            controlPoint1: NSPoint(x: kx - r * 0.1, y: -ky - r * 1.15),
-            controlPoint2: NSPoint(x: kx + r, y: -ky - r * 0.88)
-        )
-        // Right pinch
-        p.curve(
-            to: NSPoint(x: kx + r * 0.32, y: 0),
-            controlPoint1: NSPoint(x: kx + r, y: -ky * 0.22),
-            controlPoint2: NSPoint(x: kx + r * 0.62, y: -0.18)
-        )
-        // Bottom-right knob
-        p.curve(
-            to: NSPoint(x: kx + r, y: ky),
-            controlPoint1: NSPoint(x: kx + r * 0.62, y: 0.18),
-            controlPoint2: NSPoint(x: kx + r, y: ky * 0.22)
+            to: NSPoint(x: x(6.1), y: 12.8),
+            controlPoint1: NSPoint(x: x(4.7), y: 8.7),
+            controlPoint2: NSPoint(x: x(6.0), y: 10.6)
         )
         p.curve(
-            to: NSPoint(x: l * 0.82, y: h),
-            controlPoint1: NSPoint(x: kx + r, y: ky + r * 0.88),
-            controlPoint2: NSPoint(x: kx - r * 0.1, y: ky + r * 1.15)
-        )
-
-        p.line(to: NSPoint(x: -l * 0.82, y: h))
-
-        // Bottom-left knob
-        p.curve(
-            to: NSPoint(x: -kx - r, y: ky),
-            controlPoint1: NSPoint(x: -kx + r * 0.1, y: ky + r * 1.15),
-            controlPoint2: NSPoint(x: -kx - r, y: ky + r * 0.88)
-        )
-        // Left pinch
-        p.curve(
-            to: NSPoint(x: -kx - r * 0.32, y: 0),
-            controlPoint1: NSPoint(x: -kx - r, y: ky * 0.22),
-            controlPoint2: NSPoint(x: -kx - r * 0.62, y: 0.18)
-        )
-        // Top-left knob
-        p.curve(
-            to: NSPoint(x: -kx - r, y: -ky),
-            controlPoint1: NSPoint(x: -kx - r * 0.62, y: -0.18),
-            controlPoint2: NSPoint(x: -kx - r, y: -ky * 0.22)
+            to: NSPoint(x: x(4.6), y: 14.5),
+            controlPoint1: NSPoint(x: x(6.2), y: 14.0),
+            controlPoint2: NSPoint(x: x(5.4), y: 14.6)
         )
         p.curve(
-            to: NSPoint(x: -l * 0.82, y: -h),
-            controlPoint1: NSPoint(x: -kx - r, y: -ky - r * 0.88),
-            controlPoint2: NSPoint(x: -kx + r * 0.1, y: -ky - r * 1.15)
+            to: NSPoint(x: x(2.9), y: 8.7),
+            controlPoint1: NSPoint(x: x(3.6), y: 14.3),
+            controlPoint2: NSPoint(x: x(3.1), y: 11.8)
         )
         p.close()
         return p

@@ -44,16 +44,19 @@ jobs:
           ./scripts/build_app.sh --arch universal --version "${{ steps.meta.outputs.version }}" --package-release
 
       - name: Generate SHA-256 checksums
+        id: sha
         run: |
           cd dist
           shasum -a 256 PortPup-*.zip PortPup-*.dmg > SHA256SUMS.txt
           cat SHA256SUMS.txt
+          UNIVERSAL_SHA=$(shasum -a 256 "PortPup-v${{ steps.meta.outputs.version }}-macos-universal.zip" | awk '{print $1}')
+          echo "universal_sha=${UNIVERSAL_SHA}" >> "$GITHUB_OUTPUT"
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.meta.outputs.tag }}
-          name: PortPup ${{ steps.meta.outputs.tag }}
+          name: 看门狗 (PortPup) ${{ steps.meta.outputs.tag }}
           generate_release_notes: true
           draft: false
           prerelease: ${{ contains(steps.meta.outputs.tag, '-') }}
@@ -62,12 +65,53 @@ jobs:
             dist/PortPup-*.dmg
             dist/SHA256SUMS.txt
           body: |
-            ## 🐶 PortPup ${{ steps.meta.outputs.tag }}
+            ## 🐶 看门狗 (PortPup) ${{ steps.meta.outputs.tag }}
 
-            Ultra-lightweight native macOS menu bar port manager (~650 KB `.app`, zero Electron / Node.js bloat).
+            超轻量原生 macOS 菜单栏端口管理工具（仅 ~630 KB，零 Electron / Node.js 依赖）。
 
-            ### Downloads
-            - **`PortPup-v${{ steps.meta.outputs.version }}-macos-arm64.zip`** — Apple Silicon (M1 / M2 / M3 / M4) smallest build
+            ### 安装方式
+            ```bash
+            brew tap xiaokaRepo/portpup https://github.com/xiaokaRepo/PortPup
+            brew install --cask portpup
+            ```
+            或直接下载下方安装包拖入 `/Applications`：
+            - **`PortPup-v${{ steps.meta.outputs.version }}-macos-arm64.zip`** — Apple Silicon (M1–M4)
             - **`PortPup-v${{ steps.meta.outputs.version }}-macos-universal.dmg`** / **`.zip`** — Universal (Apple Silicon + Intel)
 
-            > **Note on ad-hoc signing:** If macOS Gatekeeper warns on first launch, right-click `PortPup.app` → **Open**, or run `xattr -cr /Applications/PortPup.app`.
+      - name: Update Homebrew Cask
+        if: ${{ !contains(steps.meta.outputs.tag, '-') }}
+        run: |
+          VERSION="${{ steps.meta.outputs.version }}"
+          SHA="${{ steps.sha.outputs.universal_sha }}"
+          cat > Casks/portpup.rb <<RUBY
+          cask "portpup" do
+            version "${VERSION}"
+            sha256 "${SHA}"
+
+            url "https://github.com/xiaokaRepo/PortPup/releases/download/v#{version}/PortPup-v#{version}-macos-universal.zip"
+            name "看门狗 (PortPup)"
+            desc "Ultra-lightweight native macOS menu bar port manager"
+            homepage "https://github.com/xiaokaRepo/PortPup"
+
+            depends_on macos: ">= :ventura"
+
+            app "PortPup.app"
+
+            postflight do
+              system_command "/usr/bin/xattr",
+                             args: ["-cr", "#{appdir}/PortPup.app"]
+            end
+
+            zap trash: [
+              "~/Library/Preferences/com.portpup.app.plist",
+              "~/Library/LaunchAgents/com.portpup.app.plist"
+            ]
+          end
+          RUBY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Casks/portpup.rb
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: update Homebrew cask to v${VERSION}"
+            git push origin HEAD:main
+          fi

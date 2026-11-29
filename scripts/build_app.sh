@@ -66,8 +66,18 @@ fi
 
 echo "==> Packaging PortPup.app (v${VERSION}, ${ARCH})..."
 rm -rf "$APP_BUNDLE"
-mkdir -p "$MACOS_DIR" "$RESOURCES_DIR"
+mkdir -p "$MACOS_DIR" "$RESOURCES_DIR" "$RESOURCES_DIR/zh-Hans.lproj" "$RESOURCES_DIR/en.lproj"
 cp "$BIN_PATH" "$MACOS_DIR/PortPup"
+
+cat > "$RESOURCES_DIR/zh-Hans.lproj/InfoPlist.strings" <<'STRINGS'
+"CFBundleDisplayName" = "看门狗";
+"CFBundleName" = "看门狗";
+STRINGS
+
+cat > "$RESOURCES_DIR/en.lproj/InfoPlist.strings" <<'STRINGS'
+"CFBundleDisplayName" = "PortPup";
+"CFBundleName" = "PortPup";
+STRINGS
 
 # Generate AppIcon.icns directly using host-compatible binary
 ICON_RUNNER="$MACOS_DIR/PortPup"

@@ -6,12 +6,13 @@ protocol PopoverViewControllerDelegate: AnyObject {
     func popoverDidRequestQuit()
     func popoverDidRequestClose()
     func popoverDidChangeStatusIconStyle()
+    func popoverDidUpdatePortCount(_ count: Int)
 }
 
 final class PopoverViewController: NSViewController, NSSearchFieldDelegate, ProcessRowViewDelegate {
     weak var delegate: PopoverViewControllerDelegate?
 
-    private var snapshot = ScanSnapshot(items: [], scannedAt: Date())
+    private var snapshot = ScanSnapshot(items: [], scannedAt: Date(), lanIPv4: nil)
     private var searchQuery: String = ""
     private var activeFilter: QuickFilter = .all
     private var expandedPIDs = Set<pid_t>()
@@ -19,7 +20,9 @@ final class PopoverViewController: NSViewController, NSSearchFieldDelegate, Proc
 
     private let collapseSystemKey = "PortPup.collapseSystemByDefault"
     private let hiddenSignaturesKey = "PortPup.hiddenSignatures"
+    private let pinnedSignaturesKey = "PortPup.pinnedSignatures"
 
+    private let titleLabel = NSTextField(labelWithString: L10n.appName)
     private let summaryLabel = NSTextField(labelWithString: L10n.scanning)
     private let refreshButton = NSButton()
     private let searchField = NSSearchField()
@@ -39,6 +42,11 @@ final class PopoverViewController: NSViewController, NSSearchFieldDelegate, Proc
     private var hiddenSignatures: Set<String> {
         get { Set(UserDefaults.standard.stringArray(forKey: hiddenSignaturesKey) ?? []) }
         set { UserDefaults.standard.set(Array(newValue), forKey: hiddenSignaturesKey) }
+    }
+
+    private var pinnedSignatures: Set<String> {
+        get { Set(UserDefaults.standard.stringArray(forKey: pinnedSignaturesKey) ?? []) }
+        set { UserDefaults.standard.set(Array(newValue), forKey: pinnedSignaturesKey) }
     }
 
     override func loadView() {
@@ -211,7 +219,7 @@ final class PopoverViewController: NSViewController, NSSearchFieldDelegate, Proc
             emblemView.heightAnchor.constraint(equalToConstant: 32)
         ])
 
-        let titleLabel = NSTextField(labelWithString: "PortPup")
+        titleLabel.stringValue = L10n.appName
         titleLabel.font = NSFont.systemFont(ofSize: 15, weight: .bold)
         titleLabel.textColor = .labelColor
 
@@ -399,6 +407,7 @@ final class PopoverViewController: NSViewController, NSSearchFieldDelegate, Proc
 
         scanQueue.async { [weak self] in
             let raw = LibProcScanner.shared.scanListeningProcesses()
+            let lanIP = LibProcScanner.shared.localLANIPv4()
             let resolved = raw.map { ServiceResolver.shared.resolve($0) }
                 .sorted { lhs, rhs in
                     if lhs.category != rhs.category { return lhs.category < rhs.category }
@@ -406,19 +415,24 @@ final class PopoverViewController: NSViewController, NSSearchFieldDelegate, Proc
                     return lhs.displayName.localizedCaseInsensitiveCompare(rhs.displayName) == .orderedAscending
                 }
 
-            let newSnapshot = ScanSnapshot(items: resolved, scannedAt: Date())
+            let newSnapshot = ScanSnapshot(items: resolved, scannedAt: Date(), lanIPv4: lanIP)
             DispatchQueue.main.async {
                 guard let self else { return }
                 self.isScanning = false
                 self.snapshot = newSnapshot
+                self.delegate?.popoverDidUpdatePortCount(newSnapshot.devCount)
                 self.refreshUI()
             }
         }
     }
 
     private func refreshUI() {
+        titleLabel.stringValue = L10n.appName
         searchField.placeholderString = L10n.searchPlaceholder
         refreshButton.toolTip = L10n.tooltipRefresh
+        for filter in QuickFilter.allCases {
+            filterButtons[filter]?.title = filter.title
+        }
         updateHeaderAndFooter()
         updateFilterPillStyles()
         rebuildList()
@@ -518,9 +532,18 @@ final class PopoverViewController: NSViewController, NSSearchFieldDelegate, Proc
         }
 
         let forceExpand = !searchQuery.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || activeFilter != .all
+        let pinned = pinnedSignatures
 
         for category in ProcessCategory.allCases {
-            let groupItems = filtered.filter { $0.category == category }
+            let groupItems = filtered
+                .filter { $0.category == category }
+                .sorted { lhs, rhs in
+                    let lp = pinned.contains(lhs.pinSignature)
+                    let rp = pinned.contains(rhs.pinSignature)
+                    if lp != rp { return lp && !rp }
+                    if lhs.primaryPort != rhs.primaryPort { return lhs.primaryPort < rhs.primaryPort }
+                    return lhs.displayName.localizedCaseInsensitiveCompare(rhs.displayName) == .orderedAscending
+                }
             guard !groupItems.isEmpty else { continue }
 
             let isCollapsed = !forceExpand && collapsedCategories.contains(category)
@@ -533,6 +556,8 @@ final class PopoverViewController: NSViewController, NSSearchFieldDelegate, Proc
                     let row = ProcessRowView(
                         item: item,
                         isExpanded: expandedPIDs.contains(item.pid),
+                        isPinned: pinned.contains(item.pinSignature),
+                        lanIPv4: snapshot.lanIPv4,
                         delegate: self
                     )
                     listStack.addArrangedSubview(row)
@@ -638,6 +663,11 @@ final class PopoverViewController: NSViewController, NSSearchFieldDelegate, Proc
         colorIconItem.state = PuppyIconRenderer.shared.isColorfulMenuBarEnabled ? .on : .off
         menu.addItem(colorIconItem)
 
+        let countBadgeItem = NSMenuItem(title: L10n.menuShowPortCount, action: #selector(handleToggleShowCount), keyEquivalent: "")
+        countBadgeItem.target = self
+        countBadgeItem.state = UserDefaults.standard.bool(forKey: AppDelegate.showMenuBarCountKey) ? .on : .off
+        menu.addItem(countBadgeItem)
+
         // Language submenu
         let langParent = NSMenuItem(title: L10n.menuLanguage, action: nil, keyEquivalent: "")
         let langMenu = NSMenu()
@@ -674,8 +704,8 @@ final class PopoverViewController: NSViewController, NSSearchFieldDelegate, Proc
         refreshItem.target = self
         menu.addItem(refreshItem)
 
-        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0"
-        let aboutItem = NSMenuItem(title: "PortPup v\(version)", action: nil, keyEquivalent: "")
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.1"
+        let aboutItem = NSMenuItem(title: "\(L10n.appName) (PortPup) v\(version)", action: nil, keyEquivalent: "")
         aboutItem.isEnabled = false
         menu.addItem(aboutItem)
 
@@ -709,10 +739,17 @@ final class PopoverViewController: NSViewController, NSSearchFieldDelegate, Proc
         showToast(PuppyIconRenderer.shared.isColorfulMenuBarEnabled ? L10n.toastIconColor : L10n.toastIconMono)
     }
 
+    @objc private func handleToggleShowCount() {
+        let next = !UserDefaults.standard.bool(forKey: AppDelegate.showMenuBarCountKey)
+        UserDefaults.standard.set(next, forKey: AppDelegate.showMenuBarCountKey)
+        delegate?.popoverDidUpdatePortCount(visibleSnapshotItems().filter { $0.category == .devService }.count)
+    }
+
     @objc private func handleSelectLanguage(_ sender: NSMenuItem) {
         guard let raw = sender.representedObject as? String,
               let lang = AppLanguage(rawValue: raw) else { return }
         AppLanguage.current = lang
+        delegate?.popoverDidChangeStatusIconStyle()
         refreshUI()
     }
 
@@ -734,6 +771,20 @@ final class PopoverViewController: NSViewController, NSSearchFieldDelegate, Proc
         } else {
             expandedPIDs.insert(pid)
         }
+        rebuildList()
+    }
+
+    func rowDidTogglePin(_ item: ResolvedProcessItem) {
+        var set = pinnedSignatures
+        let sig = item.pinSignature
+        if set.contains(sig) {
+            set.remove(sig)
+            showToast(L10n.t("已取消置顶 \(item.displayName)", "Unpinned \(item.displayName)"))
+        } else {
+            set.insert(sig)
+            showToast(L10n.t("已置顶 \(item.displayName)", "Pinned \(item.displayName)"))
+        }
+        pinnedSignatures = set
         rebuildList()
     }
 

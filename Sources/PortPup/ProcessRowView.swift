@@ -3,6 +3,7 @@ import Foundation
 
 protocol ProcessRowViewDelegate: AnyObject {
     func rowDidToggleExpand(pid: pid_t)
+    func rowDidTogglePin(_ item: ResolvedProcessItem)
     func rowDidRequestOpenURL(_ url: URL)
     func rowDidRequestCopy(_ text: String, feedback: String)
     func rowDidRequestRevealPath(_ path: String)
@@ -14,6 +15,8 @@ protocol ProcessRowViewDelegate: AnyObject {
 final class ProcessRowView: NSView {
     private let item: ResolvedProcessItem
     private let isExpanded: Bool
+    private let isPinned: Bool
+    private let lanIPv4: String?
     private weak var delegate: ProcessRowViewDelegate?
 
     private var trackingAreaRef: NSTrackingArea?
@@ -25,9 +28,11 @@ final class ProcessRowView: NSView {
     private let quickStopButton = NSButton()
     private let chevronLabel = NSTextField(labelWithString: "")
 
-    init(item: ResolvedProcessItem, isExpanded: Bool, delegate: ProcessRowViewDelegate?) {
+    init(item: ResolvedProcessItem, isExpanded: Bool, isPinned: Bool, lanIPv4: String?, delegate: ProcessRowViewDelegate?) {
         self.item = item
         self.isExpanded = isExpanded
+        self.isPinned = isPinned
+        self.lanIPv4 = lanIPv4
         self.delegate = delegate
         super.init(frame: .zero)
         translatesAutoresizingMaskIntoConstraints = false
@@ -162,6 +167,20 @@ final class ProcessRowView: NSView {
         titleLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         titleRow.addArrangedSubview(titleLabel)
 
+        if isPinned {
+            titleRow.addArrangedSubview(makePill(
+                text: "PIN",
+                bg: NSColor.systemYellow.withAlphaComponent(0.24),
+                fg: NSColor.systemOrange
+            ))
+        }
+        if item.isRecentlyStarted && item.category != .system {
+            titleRow.addArrangedSubview(makePill(
+                text: "NEW",
+                bg: NSColor.systemGreen.withAlphaComponent(0.20),
+                fg: NSColor.systemGreen
+            ))
+        }
         if let runtime = item.runtimeTag, item.category == .devService {
             let (bg, fg) = runtimeBadgeColors(runtime)
             titleRow.addArrangedSubview(makePill(text: runtime, bg: bg, fg: fg))
@@ -329,6 +348,14 @@ final class ProcessRowView: NSView {
             epRow.addArrangedSubview(addrLabel)
             epRow.addArrangedSubview(scopeLabel)
             epRow.addArrangedSubview(spacer)
+            if ep.isLANExposed, let lanIPv4 {
+                let copyLANBtn = makeSmallActionButton(title: L10n.btnCopyLAN, symbol: "wifi", tint: .systemOrange)
+                copyLANBtn.tag = Int(ep.port)
+                copyLANBtn.toolTip = "http://\(lanIPv4):\(ep.port)"
+                copyLANBtn.target = self
+                copyLANBtn.action = #selector(handleCopyLANURL(_:))
+                epRow.addArrangedSubview(copyLANBtn)
+            }
             epRow.addArrangedSubview(openBtn)
             epRow.addArrangedSubview(copyPortBtn)
 
@@ -401,6 +428,15 @@ final class ProcessRowView: NSView {
             termBtn.action = #selector(handleOpenTerminal)
             actionBar.addArrangedSubview(termBtn)
         }
+
+        let pinBtn = makePillButton(
+            title: isPinned ? L10n.btnPinned : L10n.btnPin,
+            symbol: isPinned ? "pin.fill" : "pin",
+            tint: isPinned ? .systemOrange : .secondaryLabelColor
+        )
+        pinBtn.target = self
+        pinBtn.action = #selector(handleTogglePin)
+        actionBar.addArrangedSubview(pinBtn)
 
         let hideBtn = makePillButton(title: L10n.btnHide, symbol: "eye.slash", tint: .secondaryLabelColor)
         hideBtn.target = self
@@ -621,6 +657,17 @@ final class ProcessRowView: NSView {
         let port = sender.tag
         let urlStr = "http://127.0.0.1:\(port)"
         delegate?.rowDidRequestCopy(urlStr, feedback: L10n.t("已复制 \(urlStr)", "Copied \(urlStr)"))
+    }
+
+    @objc private func handleCopyLANURL(_ sender: NSButton) {
+        guard let lanIPv4 else { return }
+        let port = sender.tag
+        let urlStr = "http://\(lanIPv4):\(port)"
+        delegate?.rowDidRequestCopy(urlStr, feedback: L10n.t("已复制局域网地址 \(urlStr)", "Copied LAN \(urlStr)"))
+    }
+
+    @objc private func handleTogglePin() {
+        delegate?.rowDidTogglePin(item)
     }
 
     @objc private func handleCopyCommand() {

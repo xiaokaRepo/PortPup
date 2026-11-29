@@ -2,19 +2,23 @@ import AppKit
 import Foundation
 
 final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, PopoverViewControllerDelegate {
+    static let showMenuBarCountKey = "PortPup.showMenuBarCount"
+
     private var statusItem: NSStatusItem!
     private var popover: NSPopover?
     private var eventMonitor: Any?
+    private var lastDevCount: Int = 0
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         if let button = statusItem.button {
             button.image = PuppyIconRenderer.shared.defaultStatusImage
-            button.imagePosition = .imageOnly
+            button.imagePosition = .imageLeading
             button.toolTip = L10n.tooltipApp
             button.target = self
             button.action = #selector(handleStatusBarClick(_:))
             button.sendAction(on: [.leftMouseUp, .rightMouseUp])
+            refreshMenuBarTitle()
         }
     }
 
@@ -77,6 +81,28 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, Pop
 
     func popoverDidChangeStatusIconStyle() {
         statusItem.button?.image = PuppyIconRenderer.shared.defaultStatusImage
+        statusItem.button?.toolTip = L10n.tooltipApp
+    }
+
+    func popoverDidUpdatePortCount(_ count: Int) {
+        lastDevCount = count
+        refreshMenuBarTitle()
+    }
+
+    private func refreshMenuBarTitle() {
+        guard let button = statusItem.button else { return }
+        if UserDefaults.standard.bool(forKey: Self.showMenuBarCountKey) && lastDevCount > 0 {
+            button.imagePosition = .imageLeading
+            button.attributedTitle = NSAttributedString(
+                string: " \(lastDevCount)",
+                attributes: [
+                    .font: NSFont.monospacedDigitSystemFont(ofSize: 11, weight: .medium)
+                ]
+            )
+        } else {
+            button.imagePosition = .imageOnly
+            button.title = ""
+        }
     }
 
     private func showQuickContextMenu(on button: NSStatusBarButton) {

@@ -38,6 +38,9 @@ enum L10n {
         isZH ? zh : en
     }
 
+    static var appName: String { t("看门狗", "PortPup") }
+    static var appSubtitleName: String { t("PortPup", "Watchdog") }
+
     static var catDev: String { t("开发与服务", "Dev & Services") }
     static var catApp: String { t("应用程序", "Applications") }
     static var catSystem: String { t("系统服务", "System") }
@@ -54,10 +57,10 @@ enum L10n {
 
     static var scanning: String { t("正在扫描端口…", "Scanning ports…") }
     static var searchPlaceholder: String { t("搜索端口、服务名、命令、目录或 PID (⌘F)", "Search port, service, command, path, or PID (⌘F)") }
-    static var tooltipApp: String { t("PortPup — 本机端口管理", "PortPup — Local Port Manager") }
+    static var tooltipApp: String { t("看门狗 (PortPup) — 本机端口管理", "PortPup — Local Port Manager") }
     static var tooltipRefresh: String { t("刷新监听端口 (⌘R)", "Refresh ports (⌘R)") }
     static var tooltipSettings: String { t("设置", "Settings") }
-    static var tooltipQuit: String { t("退出 PortPup", "Quit PortPup") }
+    static var tooltipQuit: String { t("退出看门狗", "Quit PortPup") }
 
     static var emptyNoPorts: String { t("当前没有监听中的本机 TCP 端口", "No listening TCP ports found") }
     static func emptyNoMatches(_ query: String) -> String {
@@ -84,30 +87,34 @@ enum L10n {
 
     static var btnOpen: String { t("打开", "Open") }
     static var btnCopy: String { t("复制", "Copy") }
-    static var btnCopyCmd: String { t("复制命令", "Copy Cmd") }
+    static var btnCopyLAN: String { t("局域网", "LAN URL") }
+    static var btnCopyCmd: String { t("复制命令", "Cmd") }
     static var btnFinder: String { t("目录", "Finder") }
-    static var btnTerminal: String { t("终端", "Terminal") }
+    static var btnTerminal: String { t("终端", "Term") }
+    static var btnPin: String { t("置顶", "Pin") }
+    static var btnPinned: String { t("已置顶", "Pinned") }
     static var btnHide: String { t("隐藏", "Hide") }
     static var btnStop: String { t("停止", "Stop") }
     static var btnKill: String { t("强杀", "Kill") }
-    static var btnKillConfirm: String { t("确认强杀?", "Confirm?") }
+    static var btnKillConfirm: String { t("确认?", "Sure?") }
     static var protectedProcess: String { t("系统受保护进程", "Protected system process") }
 
-    static var menuOpenPanel: String { t("打开 PortPup 面板", "Open PortPup") }
+    static var menuOpenPanel: String { t("打开看门狗面板", "Open PortPup") }
     static var menuLaunchAtLogin: String { t("开机自动启动", "Launch at Login") }
     static var menuCollapseSystem: String { t("默认折叠系统服务", "Collapse System Services") }
-    static var menuColorfulIcon: String { t("菜单栏彩色小狗图标", "Colorful Menu Bar Puppy") }
+    static var menuColorfulIcon: String { t("菜单栏彩色看门狗图标", "Colorful Watchdog Icon") }
+    static var menuShowPortCount: String { t("菜单栏显示监听数量", "Show Port Count in Menu Bar") }
     static var menuLanguage: String { t("界面语言", "Language") }
     static var menuLangAuto: String { t("跟随系统", "System Default") }
     static var menuRestoreHidden: String { t("恢复隐藏的服务", "Restore Hidden Services") }
     static var menuRefresh: String { t("刷新端口列表", "Refresh Ports") }
-    static var menuQuit: String { t("退出 PortPup", "Quit PortPup") }
+    static var menuQuit: String { t("退出看门狗", "Quit PortPup") }
 
     static var toastRefreshed: String { t("已刷新端口列表", "Ports refreshed") }
     static var toastCopiedCmd: String { t("已复制启动命令", "Command copied") }
     static var toastLaunchOn: String { t("已开启开机自启", "Launch at Login enabled") }
     static var toastLaunchOff: String { t("已关闭开机自启", "Launch at Login disabled") }
     static var toastLaunchFail: String { t("设置开机自启失败，请在系统设置中允许", "Failed — allow in System Settings") }
-    static var toastIconColor: String { t("已切换为彩色小狗图标", "Switched to colorful puppy icon") }
-    static var toastIconMono: String { t("已切换为极简纯色图标", "Switched to monochrome puppy icon") }
+    static var toastIconColor: String { t("已切换为彩色看门狗图标", "Switched to colorful Watchdog icon") }
+    static var toastIconMono: String { t("已切换为极简纯色图标", "Switched to monochrome Watchdog icon") }
 }

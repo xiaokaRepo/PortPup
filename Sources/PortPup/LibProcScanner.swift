@@ -73,6 +73,41 @@ final class LibProcScanner {
         return true
     }
 
+    /// Returns the primary active non-loopback LAN IPv4 address (e.g. 192.168.x.x) using getifaddrs.
+    func localLANIPv4() -> String? {
+        var ifaddr: UnsafeMutablePointer<ifaddrs>?
+        guard getifaddrs(&ifaddr) == 0, let firstAddr = ifaddr else { return nil }
+        defer { freeifaddrs(ifaddr) }
+
+        var fallbackIP: String?
+        var ptr: UnsafeMutablePointer<ifaddrs>? = firstAddr
+        while let current = ptr {
+            defer { ptr = current.pointee.ifa_next }
+            guard let addr = current.pointee.ifa_addr else { continue }
+            let flags = Int32(current.pointee.ifa_flags)
+            let isUp = (flags & IFF_UP) != 0
+            let isLoopback = (flags & IFF_LOOPBACK) != 0
+            guard isUp && !isLoopback && addr.pointee.sa_family == UInt8(AF_INET) else { continue }
+
+            let name = String(cString: current.pointee.ifa_name)
+            var hostBuf = [CChar](repeating: 0, count: Int(NI_MAXHOST))
+            let res = getnameinfo(addr, socklen_t(addr.pointee.sa_len), &hostBuf, socklen_t(hostBuf.count), nil, 0, NI_NUMERICHOST)
+            guard res == 0 else { continue }
+            let ip = String(cString: hostBuf)
+            if ip.hasPrefix("169.254.") { continue } // Skip link-local
+
+            if name == "en0" {
+                return ip
+            }
+            if name.hasPrefix("en") && fallbackIP == nil {
+                fallbackIP = ip
+            } else if fallbackIP == nil && !name.hasPrefix("utun") && !name.hasPrefix("awdl") {
+                fallbackIP = ip
+            }
+        }
+        return fallbackIP
+    }
+
     // MARK: - libproc helpers
 
     private func listAllPIDs() -> [pid_t] {

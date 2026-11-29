@@ -29,9 +29,9 @@ if let flagIdx = CommandLine.arguments.firstIndex(of: "--export-menubar-preview"
     let img = NSImage(size: canvas, flipped: false) { rect in
         NSColor(calibratedWhite: 0.14, alpha: 1.0).setFill()
         rect.fill()
-        let idle = PuppyIconRenderer.shared.renderMenuBarFrame(headTiltDeg: 0, earWiggleDeg: 0, boneChewDeg: 0, boneChewY: 0, happyEyes: false, colorful: false)
-        let anim = PuppyIconRenderer.shared.renderMenuBarFrame(headTiltDeg: 5.0, earWiggleDeg: 10.5, boneChewDeg: 7.0, boneChewY: -0.65, happyEyes: true, colorful: false)
-        let color = PuppyIconRenderer.shared.renderMenuBarFrame(headTiltDeg: 0, earWiggleDeg: 0, boneChewDeg: 0, boneChewY: 0, happyEyes: false, colorful: true)
+        let idle = PuppyIconRenderer.shared.renderMenuBarFrame(doorSwing: 0, pupHopY: 0, earWiggleDeg: 0, tailWagDeg: 0, happyEyes: false, colorful: false)
+        let anim = PuppyIconRenderer.shared.renderMenuBarFrame(doorSwing: 1.0, pupHopY: -0.8, earWiggleDeg: 10.5, tailWagDeg: 15.0, happyEyes: true, colorful: false)
+        let color = PuppyIconRenderer.shared.renderMenuBarFrame(doorSwing: 0, pupHopY: 0, earWiggleDeg: 0, tailWagDeg: 0, happyEyes: false, colorful: true)
         let drawWhite: (NSImage, NSRect) -> Void = { src, dst in
             let tinted = NSImage(size: src.size, flipped: false) { r in
                 src.draw(in: r)
@@ -42,13 +42,13 @@ if let flagIdx = CommandLine.arguments.firstIndex(of: "--export-menubar-preview"
             tinted.draw(in: dst)
         }
         // Large 4x previews
-        drawWhite(idle, NSRect(x: 18, y: 36, width: 88, height: 72))
-        drawWhite(anim, NSRect(x: 124, y: 36, width: 88, height: 72))
-        color.draw(in: NSRect(x: 230, y: 36, width: 88, height: 72))
-        // Real menu-bar scale previews (22×18 and 32×26)
-        drawWhite(idle, NSRect(x: 344, y: 74, width: 22, height: 18))
-        drawWhite(anim, NSRect(x: 382, y: 74, width: 22, height: 18))
-        color.draw(in: NSRect(x: 344, y: 40, width: 22, height: 18))
+        drawWhite(idle, NSRect(x: 18, y: 36, width: 96, height: 72))
+        drawWhite(anim, NSRect(x: 126, y: 36, width: 96, height: 72))
+        color.draw(in: NSRect(x: 234, y: 36, width: 96, height: 72))
+        // Real menu-bar scale previews (24×18)
+        drawWhite(idle, NSRect(x: 348, y: 74, width: 24, height: 18))
+        drawWhite(anim, NSRect(x: 386, y: 74, width: 24, height: 18))
+        color.draw(in: NSRect(x: 348, y: 40, width: 24, height: 18))
         return true
     }
     if let tiff = img.tiffRepresentation,
