@@ -32,7 +32,7 @@
       --accent-fg: #ffffff;
       --green: #16a34a;
       --amber: #d97706;
-      --shadow: 0 20px 50px -15px rgba(0, 0, 0, 0.14);
+      --shadow: 0 24px 60px -18px rgba(0, 0, 0, 0.22);
     }
 
     html.dark {
@@ -48,7 +48,7 @@
       --accent-fg: #09090b;
       --green: #22c55e;
       --amber: #f59e0b;
-      --shadow: 0 24px 60px -16px rgba(0, 0, 0, 0.65);
+      --shadow: 0 28px 70px -18px rgba(0, 0, 0, 0.72);
     }
 
     * { box-sizing: border-box; }
@@ -75,6 +75,7 @@
     }
 
     a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; }
 
     /* mygo.run-style centered vertical hairline rails */
     .frame {
@@ -142,6 +143,10 @@
 
     nav a:hover { color: var(--fg); }
 
+    @media (max-width: 560px) {
+      nav { display: none; }
+    }
+
     .header-actions {
       margin-left: auto;
       display: flex;
@@ -172,17 +177,14 @@
       border-color: var(--border-strong);
     }
 
-    /* Sections separated by 1px hairlines */
-    .section {
-      border-bottom: 1px solid var(--border);
-    }
+    .section { border-bottom: 1px solid var(--border); }
 
     /* Hero */
     .hero {
-      padding: 64px 28px 52px;
+      padding: 56px 24px 48px;
       text-align: center;
       background:
-        radial-gradient(600px 260px at 50% 0%, color-mix(in srgb, var(--fg) 4%, transparent), transparent);
+        radial-gradient(640px 280px at 50% 0%, color-mix(in srgb, var(--fg) 4%, transparent), transparent);
     }
 
     .pill {
@@ -195,7 +197,7 @@
       background: var(--bg-muted);
       font-size: 12px;
       color: var(--fg-muted);
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     .dot-live {
@@ -207,18 +209,18 @@
     }
 
     h1 {
-      margin: 0 auto 16px;
+      margin: 0 auto 14px;
       max-width: 680px;
-      font-size: clamp(30px, 5vw, 48px);
+      font-size: clamp(28px, 5vw, 46px);
       line-height: 1.15;
       letter-spacing: -0.035em;
       font-weight: 700;
     }
 
     .hero-sub {
-      margin: 0 auto 28px;
+      margin: 0 auto 24px;
       max-width: 580px;
-      font-size: 16px;
+      font-size: 15.5px;
       line-height: 1.65;
       color: var(--fg-muted);
     }
@@ -228,7 +230,7 @@
       flex-wrap: wrap;
       justify-content: center;
       gap: 10px;
-      margin-bottom: 40px;
+      margin-bottom: 34px;
     }
 
     .btn-primary {
@@ -269,17 +271,851 @@
       background: var(--bg-code);
     }
 
-    /* Real Screenshots Showcase */
-    .showcase-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 18px;
+    /* Showcase Mode Tabs */
+    .stage-wrap {
       max-width: 820px;
       margin: 0 auto;
+      text-align: left;
     }
 
+    .stage-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-muted);
+      gap: 2px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--fg-muted);
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 5px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .seg-btn.active {
+      background: var(--bg);
+      color: var(--fg);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    .stage-hint {
+      font-size: 12px;
+      color: var(--fg-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pulse-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--amber);
+      animation: ppPulse 2s ease-in-out infinite;
+    }
+
+    @keyframes ppPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    /* Interactive macOS Desktop Stage */
+    .mac-stage {
+      position: relative;
+      border-radius: 16px;
+      border: 1px solid var(--border-strong);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      background:
+        radial-gradient(circle at 18% 22%, rgba(99, 102, 241, 0.36), transparent 46%),
+        radial-gradient(circle at 82% 76%, rgba(168, 85, 247, 0.28), transparent 48%),
+        radial-gradient(circle at 52% 48%, rgba(30, 41, 59, 0.85), #0f0d1a 78%);
+      min-height: 590px;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+    }
+
+    /* Simulated macOS Menu Bar */
+    .mac-menubar {
+      height: 30px;
+      padding: 0 14px;
+      background: rgba(18, 18, 24, 0.62);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: rgba(255, 255, 255, 0.88);
+      font-size: 12px;
+    }
+
+    .mb-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-weight: 500;
+    }
+
+    .mb-app-name { font-weight: 700; }
+
+    .mb-dim {
+      color: rgba(255, 255, 255, 0.62);
+      font-size: 11.5px;
+    }
+
+    @media (max-width: 560px) {
+      .mb-hide-sm { display: none; }
+    }
+
+    .mb-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 11.5px;
+    }
+
+    .mb-tray-icon {
+      opacity: 0.78;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .pp-status-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 22px;
+      padding: 0 7px;
+      border-radius: 5px;
+      border: 1px solid transparent;
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+      position: relative;
+    }
+
+    .pp-status-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .pp-status-btn.active {
+      background: rgba(255, 255, 255, 0.24);
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    .pp-status-count {
+      font-size: 11px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+
+    /* Watchdog Menu Bar 460ms Spring Animation */
+    .watchdog-svg {
+      width: 17px;
+      height: 17px;
+      display: block;
+      overflow: visible;
+    }
+
+    .watchdog-svg.animate .wd-door {
+      animation: wdDoor 460ms cubic-bezier(0.22, 1.4, 0.36, 1);
+      transform-origin: 4px 12px;
+    }
+
+    .watchdog-svg.animate .wd-pup {
+      animation: wdHop 460ms cubic-bezier(0.22, 1.4, 0.36, 1);
+      transform-origin: 15px 18px;
+    }
+
+    .watchdog-svg.animate .wd-tail {
+      animation: wdTail 460ms ease-in-out;
+      transform-origin: 18px 16px;
+    }
+
+    .watchdog-svg.animate .wd-eyes-open {
+      animation: wdEyesHide 460ms steps(1, end);
+    }
+
+    .watchdog-svg .wd-eyes-happy { opacity: 0; }
+    .watchdog-svg.animate .wd-eyes-happy {
+      animation: wdEyesHappy 460ms steps(1, end);
+    }
+
+    @keyframes wdDoor {
+      0% { transform: scaleX(1); }
+      35% { transform: scaleX(0.78); }
+      100% { transform: scaleX(1); }
+    }
+
+    @keyframes wdHop {
+      0% { transform: translateY(0) scale(1); }
+      30% { transform: translateY(-2.4px) scale(1.04); }
+      62% { transform: translateY(0.5px) scale(0.98); }
+      100% { transform: translateY(0) scale(1); }
+    }
+
+    @keyframes wdTail {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(22deg); }
+      55% { transform: rotate(-14deg); }
+      80% { transform: rotate(12deg); }
+    }
+
+    @keyframes wdEyesHide {
+      0%, 82% { opacity: 0; }
+      100% { opacity: 1; }
+    }
+
+    @keyframes wdEyesHappy {
+      0%, 82% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+
+    /* Stage Canvas & Popover */
+    .mac-desktop {
+      flex: 1;
+      padding: 18px 18px 26px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      position: relative;
+    }
+
+    .popover-anchor {
+      width: 100%;
+      max-width: 446px;
+      position: relative;
+      transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.2, 1.15, 0.35, 1);
+    }
+
+    .popover-anchor.closed {
+      opacity: 0;
+      transform: translateY(-8px) scale(0.97);
+      pointer-events: none;
+      position: absolute;
+    }
+
+    .popover-caret {
+      position: absolute;
+      top: -7px;
+      right: 98px;
+      width: 14px;
+      height: 7px;
+      overflow: hidden;
+    }
+
+    .popover-caret::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 2px;
+      width: 10px;
+      height: 10px;
+      background: #2f2f33;
+      border-left: 1px solid rgba(255, 255, 255, 0.16);
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      transform: rotate(45deg);
+    }
+
+    @media (max-width: 560px) {
+      .popover-caret { right: 86px; }
+    }
+
+    .pp-popover {
+      background: rgba(44, 44, 48, 0.92);
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 14px;
+      box-shadow: 0 26px 64px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      color: #f4f4f5;
+      overflow: hidden;
+    }
+
+    .pp-header {
+      padding: 13px 14px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .pp-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pp-app-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+    }
+
+    .pp-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      line-height: 1.2;
+      color: #ffffff;
+    }
+
+    .pp-subtitle {
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.62);
+      margin-top: 2px;
+    }
+
+    .pp-subtitle .lan-text {
+      color: #fb923c;
+      font-weight: 500;
+    }
+
+    .pp-refresh-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      border: none;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.72);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .pp-refresh-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+    }
+
+    .pp-refresh-btn.spinning svg {
+      animation: ppSpin 0.48s ease;
+    }
+
+    @keyframes ppSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .pp-search-wrap {
+      padding: 0 14px 10px;
+    }
+
+    .pp-search-box {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.34);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+    }
+
+    .pp-search-box:focus-within {
+      border-color: rgba(96, 165, 250, 0.7);
+      box-shadow: 0 0 0 2px rgba(96, 165, 250, 0.22);
+    }
+
+    .pp-search-input {
+      flex: 1;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: #ffffff;
+      font-size: 12px;
+    }
+
+    .pp-search-input::placeholder {
+      color: rgba(255, 255, 255, 0.42);
+    }
+
+    .pp-clear-x {
+      border: none;
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      font-size: 10px;
+      line-height: 1;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pp-clear-x.show { display: inline-flex; }
+
+    .pp-filters {
+      padding: 0 14px 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .pp-filter-pill {
+      border: none;
+      height: 23px;
+      padding: 0 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      background: rgba(255, 255, 255, 0.07);
+      color: rgba(255, 255, 255, 0.65);
+      transition: background 0.14s, color 0.14s;
+    }
+
+    .pp-filter-pill:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+    }
+
+    .pp-filter-pill.active {
+      background: rgba(255, 255, 255, 0.19);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .pp-filter-pill.lan-has {
+      color: #fb923c;
+    }
+
+    .pp-filter-pill.lan-active {
+      background: rgba(249, 115, 22, 0.28);
+      color: #fb923c;
+      font-weight: 600;
+    }
+
+    .pp-list {
+      max-height: 392px;
+      overflow-y: auto;
+      padding: 8px 10px;
+    }
+
+    .pp-list::-webkit-scrollbar { width: 5px; }
+    .pp-list::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.16); border-radius: 999px; }
+
+    .pp-group-hdr {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 6px;
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.5);
+      cursor: pointer;
+    }
+
+    .pp-group-line {
+      flex: 1;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .pp-row {
+      border-radius: 9px;
+      margin-bottom: 3px;
+      transition: background 0.14s;
+    }
+
+    .pp-row.expanded {
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .pp-row-main {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 8px;
+      cursor: pointer;
+      border-radius: 9px;
+    }
+
+    .pp-row:not(.expanded) .pp-row-main:hover {
+      background: rgba(255, 255, 255, 0.055);
+    }
+
+    .pp-port-col {
+      width: 64px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .pp-port-num {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pp-extra-badge {
+      font-size: 10px;
+      padding: 1px 4px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.12);
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    .pp-kind-icon {
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .pp-icon-node { background: rgba(34, 197, 94, 0.22); color: #4ade80; }
+    .pp-icon-bun { background: rgba(244, 63, 94, 0.22); color: #fb7185; }
+    .pp-icon-py { background: rgba(59, 130, 246, 0.22); color: #60a5fa; }
+    .pp-icon-app { background: rgba(255, 255, 255, 0.14); color: #e4e4e7; }
+
+    .pp-info-col {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .pp-name-line {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .pp-svc-name {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 170px;
+    }
+
+    .pp-tag {
+      font-size: 9.5px;
+      font-weight: 600;
+      padding: 1px 5px;
+      border-radius: 4px;
+      line-height: 1.35;
+    }
+
+    .tag-node { background: rgba(34, 197, 94, 0.22); color: #4ade80; }
+    .tag-bun { background: rgba(255, 255, 255, 0.12); color: #d4d4d8; }
+    .tag-py { background: rgba(59, 130, 246, 0.24); color: #93c5fd; }
+    .tag-fw { background: rgba(168, 85, 247, 0.24); color: #d8b4fe; }
+    .tag-new { background: rgba(34, 197, 94, 0.28); color: #4ade80; }
+    .tag-pin { background: rgba(250, 204, 21, 0.24); color: #fde047; }
+    .tag-lan { background: rgba(249, 115, 22, 0.24); color: #fb923c; }
+
+    .pp-sub-line {
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.56);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 1px;
+    }
+
+    .pp-meta-col {
+      flex-shrink: 0;
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.5);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Expanded Detail Drawer */
+    .pp-detail {
+      margin: 0 8px 8px;
+      padding: 9px 10px;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.24);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 11px;
+    }
+
+    .pp-ep-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+
+    .pp-ep-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .pp-ep-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .ep-local { background: #22c55e; }
+    .ep-lan { background: #f59e0b; }
+
+    .pp-ep-addr {
+      color: #f4f4f5;
+      font-weight: 500;
+    }
+
+    .pp-ep-scope {
+      color: rgba(255, 255, 255, 0.5);
+      font-size: 10.5px;
+    }
+
+    .pp-ep-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .pp-mini-link {
+      border: none;
+      background: transparent;
+      color: #818cf8;
+      font-size: 10.5px;
+      padding: 2px 4px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .pp-mini-link:hover {
+      background: rgba(129, 140, 248, 0.16);
+      color: #c7d2fe;
+    }
+
+    .pp-mini-link.lan-link {
+      color: #fb923c;
+    }
+
+    .pp-mini-link.lan-link:hover {
+      background: rgba(251, 146, 60, 0.16);
+    }
+
+    .pp-kv-grid {
+      display: grid;
+      grid-template-columns: 56px minmax(0, 1fr);
+      gap: 3px 8px;
+      padding: 6px 0 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      margin-top: 4px;
+    }
+
+    .pp-k { color: rgba(255, 255, 255, 0.45); }
+    .pp-v {
+      color: rgba(255, 255, 255, 0.85);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pp-act-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .pp-act-btn {
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.08);
+      color: #e4e4e7;
+      font-size: 10.5px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: background 0.12s, border-color 0.12s, color 0.12s;
+    }
+
+    .pp-act-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .pp-act-btn.pin-on {
+      background: rgba(250, 204, 21, 0.2);
+      border-color: rgba(250, 204, 21, 0.35);
+      color: #fde047;
+    }
+
+    .pp-act-btn.danger-armed {
+      background: rgba(239, 68, 68, 0.35);
+      border-color: rgba(248, 113, 113, 0.65);
+      color: #fecaca;
+      font-weight: 600;
+    }
+
+    .pp-empty {
+      padding: 36px 16px;
+      text-align: center;
+      color: rgba(255, 255, 255, 0.56);
+      font-size: 12px;
+    }
+
+    /* Footer inside Popover */
+    .pp-footer {
+      padding: 8px 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.55);
+      position: relative;
+    }
+
+    .pp-footer-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pp-link-pill {
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.08);
+      color: #e4e4e7;
+      font-size: 10.5px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .pp-link-pill:hover { background: rgba(255, 255, 255, 0.16); }
+
+    .pp-gear-menu {
+      position: absolute;
+      right: 12px;
+      bottom: 38px;
+      width: 210px;
+      background: #232327;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 9px;
+      padding: 5px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+      display: none;
+      z-index: 20;
+    }
+
+    .pp-gear-menu.open { display: block; }
+
+    .pp-menu-item {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: #e4e4e7;
+      font-size: 11.5px;
+      text-align: left;
+      padding: 6px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .pp-menu-item:hover { background: rgba(255, 255, 255, 0.1); }
+
+    /* Idle State Hint when Popover Closed */
+    .stage-idle-note {
+      display: none;
+      margin: auto;
+      padding: 20px 22px;
+      border-radius: 12px;
+      background: rgba(18, 18, 24, 0.68);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: rgba(255, 255, 255, 0.88);
+      text-align: center;
+      max-width: 340px;
+      backdrop-filter: blur(14px);
+    }
+
+    .stage-idle-note.show { display: block; }
+
+    .stage-idle-btn {
+      margin-top: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      font-size: 12px;
+      padding: 6px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .stage-idle-btn:hover { background: rgba(255, 255, 255, 0.22); }
+
+    /* Toast Feedback inside Stage */
+    .stage-toast {
+      position: absolute;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%) translateY(10px);
+      background: rgba(15, 15, 18, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      font-size: 12px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s, transform 0.18s;
+      z-index: 30;
+      white-space: nowrap;
+    }
+
+    .stage-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Real Screenshots Panel */
+    .shots-panel { display: none; }
+    .shots-panel.show { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+
     @media (max-width: 720px) {
-      .showcase-grid { grid-template-columns: 1fr; }
+      .shots-panel.show { grid-template-columns: 1fr; }
     }
 
     .shot-card {
@@ -289,6 +1125,13 @@
       padding: 10px;
       box-shadow: var(--shadow);
       text-align: left;
+      cursor: zoom-in;
+      transition: transform 0.18s, border-color 0.18s;
+    }
+
+    .shot-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
     }
 
     .shot-card img {
@@ -305,6 +1148,28 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+    }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      cursor: zoom-out;
+    }
+
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: min(92vw, 680px);
+      max-height: 88vh;
+      border-radius: 14px;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.7);
     }
 
     /* Metrics Strip */
@@ -342,7 +1207,7 @@
       color: var(--fg-muted);
     }
 
-    /* Hairline Feature Grid */
+    /* Feature Grid */
     .section-head {
       padding: 36px 28px 22px;
       border-bottom: 1px solid var(--border);
@@ -389,9 +1254,6 @@
       font-size: 14.5px;
       font-weight: 600;
       margin: 0 0 8px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
     }
 
     .feat-desc {
@@ -487,9 +1349,7 @@
     .dl-name { font-size: 13.5px; font-weight: 600; margin-bottom: 2px; }
     .dl-meta { font-size: 12px; color: var(--fg-muted); }
 
-    footer {
-      margin-top: auto;
-    }
+    footer { margin-top: auto; }
 
     .footer-inner {
       padding: 20px 24px;
@@ -502,11 +1362,7 @@
       color: var(--fg-subtle);
     }
 
-    .footer-links {
-      display: flex;
-      gap: 16px;
-    }
-
+    .footer-links { display: flex; gap: 16px; }
     .footer-links a:hover { color: var(--fg); }
 
     [data-lang="en"] { display: none; }
@@ -527,9 +1383,9 @@
       </a>
 
       <nav>
+        <a href="#demo"><span data-lang="zh">交互体验</span><span data-lang="en">Demo</span></a>
         <a href="#features"><span data-lang="zh">特性</span><span data-lang="en">Features</span></a>
         <a href="#install"><span data-lang="zh">安装</span><span data-lang="en">Install</span></a>
-        <a href="https://github.com/xiaokaRepo/PortPup/releases" target="_blank" rel="noreferrer">Releases</a>
       </nav>
 
       <div class="header-actions">
@@ -575,21 +1431,169 @@
           </a>
         </div>
 
-        <div class="showcase-grid">
-          <div class="shot-card">
-            <img src="assets/screenshot-list.jpg" alt="看门狗端口列表界面" loading="eager" />
-            <div class="shot-caption">
-              <span data-lang="zh">服务分类 · 快捷筛选 · 实时内存</span>
-              <span data-lang="en">Grouped services · Quick filters · Live RAM</span>
-              <span class="mono">⌘F / ⌘R</span>
+        <!-- Interactive Showcase / Screenshots Stage -->
+        <div class="stage-wrap" id="demo">
+          <div class="stage-toolbar">
+            <div class="segmented" role="tablist">
+              <button class="seg-btn active" type="button" data-stage-tab="interactive">
+                <span data-lang="zh">在线交互体验</span>
+                <span data-lang="en">Interactive Demo</span>
+              </button>
+              <button class="seg-btn" type="button" data-stage-tab="screenshots">
+                <span data-lang="zh">实机截图</span>
+                <span data-lang="en">Real Screenshots</span>
+              </button>
+            </div>
+
+            <div class="stage-hint" id="stageHint">
+              <span class="pulse-dot"></span>
+              <span data-lang="zh">试试点击菜单栏小狗、搜索、筛选或展开进程操作</span>
+              <span data-lang="en">Try clicking the menu bar Watchdog, filters, or process actions</span>
             </div>
           </div>
-          <div class="shot-card">
-            <img src="assets/screenshot-detail.jpg" alt="看门狗进程详情与快捷操作" loading="eager" />
-            <div class="shot-caption">
-              <span data-lang="zh">进程链 · 工作目录 · 停止 / 强杀</span>
-              <span data-lang="en">Process tree · CWD · Stop / Kill</span>
-              <span class="mono">SIGTERM</span>
+
+          <!-- Interactive macOS Stage -->
+          <div class="mac-stage" id="interactiveStage">
+            <div class="mac-menubar">
+              <div class="mb-left">
+                <span aria-hidden="true"></span>
+                <span class="mb-app-name">Ghostty</span>
+                <span class="mb-dim mb-hide-sm">Shell</span>
+                <span class="mb-dim mb-hide-sm">Edit</span>
+                <span class="mb-dim mb-hide-sm">View</span>
+              </div>
+
+              <div class="mb-right">
+                <button class="pp-status-btn active" id="statusBarBtn" type="button" title="Toggle PortPup">
+                  <svg class="watchdog-svg" id="watchdogSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                    <!-- Door frame -->
+                    <path class="wd-frame" d="M4 20V5a1.5 1.5 0 0 1 1.5-1.5h6.5a1.5 1.5 0 0 1 1.5 1.5v15" />
+                    <!-- Half-open door leaf -->
+                    <path class="wd-door" d="M4 5l4.2 1.6v11.8L4 20Z" fill="currentColor" fill-opacity="0.16" />
+                    <!-- Floor line -->
+                    <path d="M2.5 20h19" />
+                    <!-- Guard puppy beside doorway -->
+                    <g class="wd-pup">
+                      <ellipse class="wd-pup-fill" cx="15.2" cy="14.2" rx="3.4" ry="3.7" fill="transparent" stroke="none" />
+                      <path class="wd-tail" d="M18.4 16.5c1.1-.4 1.7-1.4 1.5-2.3" />
+                      <path d="M12.6 11.4c-.9-.9-.6-2.4.7-2.4.7 0 1.1.4 1.3.9.4-.1.9-.1 1.3 0 .2-.5.6-.9 1.3-.9 1.3 0 1.6 1.5.7 2.4.6.8.9 1.9.7 3.1-.3 1.7-1.5 2.7-3.4 2.7s-3.1-1-3.4-2.7c-.2-1.2.1-2.3.8-3.1Z" />
+                      <g class="wd-eyes-open" fill="currentColor" stroke="none">
+                        <circle cx="14.1" cy="12.5" r="0.7" />
+                        <circle cx="16.3" cy="12.5" r="0.7" />
+                        <circle cx="15.2" cy="13.5" r="0.65" />
+                      </g>
+                      <g class="wd-eyes-happy" stroke-width="1.2">
+                        <path d="M13.5 12.7l.6-.6.6.6" />
+                        <path d="M15.7 12.7l.6-.6.6.6" />
+                      </g>
+                    </g>
+                  </svg>
+                  <span class="pp-status-count mono" id="mbCountBadge" style="display:none;">6</span>
+                </button>
+
+                <span class="mb-tray-icon mb-hide-sm" aria-hidden="true">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1" fill="currentColor"/></svg>
+                </span>
+                <span class="mb-tray-icon" id="mbClock">22:15</span>
+              </div>
+            </div>
+
+            <div class="mac-desktop">
+              <div class="stage-idle-note" id="idleNote">
+                <div style="font-size:13px;font-weight:600;margin-bottom:4px;">
+                  <span data-lang="zh">看门狗已收起至菜单栏</span>
+                  <span data-lang="en">PortPup Popover Closed</span>
+                </div>
+                <div style="font-size:11.5px;color:rgba(255,255,255,0.68);line-height:1.5;">
+                  <span data-lang="zh">视图树与扫描定时器已销毁，后台空闲 CPU 0.0%。</span>
+                  <span data-lang="en">Views & timers released. Idle background CPU is 0.0%.</span>
+                </div>
+                <button class="stage-idle-btn" id="reopenBtn" type="button">
+                  <span data-lang="zh">点击再次唤醒看门狗</span>
+                  <span data-lang="en">Wake Watchdog Again</span>
+                </button>
+              </div>
+
+              <div class="popover-anchor" id="popoverAnchor">
+                <div class="popover-caret"></div>
+                <div class="pp-popover">
+                  <div class="pp-header">
+                    <div class="pp-title-wrap">
+                      <img class="pp-app-icon" src="assets/app-icon.png" alt="PortPup" />
+                      <div>
+                        <div class="pp-title" id="ppTitle">看门狗</div>
+                        <div class="pp-subtitle" id="ppSubtitle"></div>
+                      </div>
+                    </div>
+                    <button class="pp-refresh-btn" id="ppRefreshBtn" type="button" title="Refresh (⌘R)">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+                    </button>
+                  </div>
+
+                  <div class="pp-search-wrap">
+                    <div class="pp-search-box">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                      <input class="pp-search-input" id="ppSearchInput" type="text" autocomplete="off" />
+                      <button class="pp-clear-x" id="ppClearSearch" type="button">×</button>
+                    </div>
+                  </div>
+
+                  <div class="pp-filters" id="ppFilters"></div>
+
+                  <div class="pp-list" id="ppList"></div>
+
+                  <div class="pp-footer">
+                    <div id="ppFooterLeft" class="mono"></div>
+                    <div class="pp-footer-actions">
+                      <button class="pp-link-pill" id="ppRestoreHiddenBtn" type="button" style="display:none;"></button>
+                      <button class="pp-link-pill" id="ppResetBtn" type="button" style="display:none;"></button>
+                      <button class="pp-refresh-btn" id="ppGearBtn" type="button" title="Settings">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+                      </button>
+                      <button class="pp-refresh-btn" id="ppCloseBtn" type="button" title="Close Popover">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>
+                      </button>
+                    </div>
+
+                    <div class="pp-gear-menu" id="ppGearMenu">
+                      <button class="pp-menu-item" id="optColorIcon" type="button">
+                        <span id="optColorLabel"></span>
+                        <span id="optColorState" class="mono">OFF</span>
+                      </button>
+                      <button class="pp-menu-item" id="optCountBadge" type="button">
+                        <span id="optCountLabel"></span>
+                        <span id="optCountState" class="mono">OFF</span>
+                      </button>
+                      <button class="pp-menu-item" id="optMenuReset" type="button">
+                        <span id="optResetLabel"></span>
+                        <span class="mono">↺</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="stage-toast" id="stageToast"></div>
+            </div>
+          </div>
+
+          <!-- Real Screenshots Panel -->
+          <div class="shots-panel" id="screenshotsPanel">
+            <div class="shot-card" data-zoom="assets/screenshot-list.jpg">
+              <img src="assets/screenshot-list.jpg" alt="看门狗端口列表界面" loading="lazy" />
+              <div class="shot-caption">
+                <span data-lang="zh">服务分类 · 快捷筛选 · 实时内存</span>
+                <span data-lang="en">Grouped services · Quick filters · Live RAM</span>
+                <span class="mono">⌘F / ⌘R</span>
+              </div>
+            </div>
+            <div class="shot-card" data-zoom="assets/screenshot-detail.jpg">
+              <img src="assets/screenshot-detail.jpg" alt="看门狗进程详情与快捷操作" loading="lazy" />
+              <div class="shot-caption">
+                <span data-lang="zh">进程链 · 工作目录 · 停止 / 强杀</span>
+                <span data-lang="en">Process tree · CWD · Stop / Kill</span>
+                <span class="mono">SIGTERM</span>
+              </div>
             </div>
           </div>
         </div>
@@ -744,18 +1748,706 @@ cp -R dist/PortPup.app /Applications/ && open /Applications/PortPup.app</pre>
     </div>
   </footer>
 
+  <div class="lightbox" id="lightbox">
+    <img id="lightboxImg" src="" alt="Preview" />
+  </div>
+
   <script>
     (function () {
       var html = document.documentElement;
       var langBtn = document.getElementById('langBtn');
       var themeBtn = document.getElementById('themeBtn');
 
+      function isEn() { return html.classList.contains('en'); }
+
+      /* ----- Interactive PortPup Simulator State ----- */
+      var initialItems = [
+        {
+          id: 'web-dashboard',
+          group: 'dev',
+          port: 3000,
+          extraPorts: 1,
+          name: 'web-dashboard',
+          iconKind: 'node',
+          iconText: '{}',
+          runtime: 'Node',
+          framework: 'Vite',
+          isNew: true,
+          isLan: true,
+          subZh: 'vite · ~/Projects/web-dashboard',
+          subEn: 'vite · ~/Projects/web-dashboard',
+          ram: '112 MB',
+          uptime: '42s',
+          pid: 41205,
+          cwd: '~/Projects/web-dashboard',
+          cmd: 'node node_modules/.bin/vite --host --port 3000',
+          tree: 'zsh(1820) → npm(41190) → node(41205)',
+          endpoints: [
+            { addr: '127.0.0.1:3000', lan: false, url: 'http://127.0.0.1:3000' },
+            { addr: '0.0.0.0:3000', lan: true, url: 'http://192.168.1.42:3000' }
+          ]
+        },
+        {
+          id: 'paseo-daemon',
+          group: 'dev',
+          port: 6767,
+          extraPorts: 1,
+          name: 'Paseo Daemon',
+          iconKind: 'node',
+          iconText: '{}',
+          runtime: 'Node',
+          framework: null,
+          isNew: false,
+          isLan: false,
+          subZh: 'node · PID 27996',
+          subEn: 'node · PID 27996',
+          ram: '87 MB',
+          uptime: '3d',
+          pid: 27996,
+          cwd: '~/.ssh',
+          cmd: '"Paseo Daemon"',
+          tree: 'node(27994) → node(27996)',
+          endpoints: [
+            { addr: '127.0.0.1:6767', lan: false, url: 'http://127.0.0.1:6767' },
+            { addr: '127.0.0.1:63430', lan: false, url: 'http://127.0.0.1:63430' }
+          ]
+        },
+        {
+          id: 'bun-host',
+          group: 'dev',
+          port: 43717,
+          extraPorts: 0,
+          name: 'host-64c1c0df0d8d.js',
+          iconKind: 'bun',
+          iconText: 'Bn',
+          runtime: 'Bun',
+          framework: null,
+          isNew: false,
+          isLan: false,
+          subZh: 'plugin-host/host...3070 · ← magpie',
+          subEn: 'plugin-host/host...3070 · ← magpie',
+          ram: '73 MB',
+          uptime: '35m',
+          pid: 53070,
+          cwd: '~/Library/Application Support/magpie/plugin-host',
+          cmd: 'bun run host-64c1c0df0d8d.js --stdio',
+          tree: 'magpie(17330) → bun(53070)',
+          endpoints: [
+            { addr: '127.0.0.1:43717', lan: false, url: 'http://127.0.0.1:43717' }
+          ]
+        },
+        {
+          id: 'fastapi-svc',
+          group: 'dev',
+          port: 8000,
+          extraPorts: 0,
+          name: 'billing-api',
+          iconKind: 'py',
+          iconText: 'Py',
+          runtime: 'Python',
+          framework: 'FastAPI',
+          isNew: false,
+          isLan: false,
+          subZh: 'uvicorn · ~/Work/billing-api',
+          subEn: 'uvicorn · ~/Work/billing-api',
+          ram: '94 MB',
+          uptime: '14m',
+          pid: 48912,
+          cwd: '~/Work/billing-api',
+          cmd: '.venv/bin/uvicorn app.main:app --reload --port 8000',
+          tree: 'zsh(4012) → python3(48912)',
+          endpoints: [
+            { addr: '127.0.0.1:8000', lan: false, url: 'http://127.0.0.1:8000' }
+          ]
+        },
+        {
+          id: 'magpie',
+          group: 'app',
+          port: 3425,
+          extraPorts: 1,
+          name: 'magpie',
+          iconKind: 'app',
+          iconText: 'M',
+          runtime: null,
+          framework: null,
+          isNew: false,
+          isLan: true,
+          subZh: 'PID 17330',
+          subEn: 'PID 17330',
+          ram: '64 MB',
+          uptime: '1d',
+          pid: 17330,
+          cwd: '/Applications/Magpie.app',
+          cmd: '/Applications/Magpie.app/Contents/MacOS/magpie',
+          tree: 'launchd(1) → magpie(17330)',
+          endpoints: [
+            { addr: '0.0.0.0:3425', lan: true, url: 'http://192.168.1.42:3425' },
+            { addr: '127.0.0.1:3426', lan: false, url: 'http://127.0.0.1:3426' }
+          ]
+        },
+        {
+          id: 'antigravity',
+          group: 'app',
+          port: 51617,
+          extraPorts: 2,
+          name: 'Antigravity',
+          iconKind: 'app',
+          iconText: 'A',
+          runtime: null,
+          framework: null,
+          isNew: false,
+          isLan: false,
+          subZh: 'PID 66107',
+          subEn: 'PID 66107',
+          ram: '215 MB',
+          uptime: '1d',
+          pid: 66107,
+          cwd: '/Applications/Antigravity.app',
+          cmd: '/Applications/Antigravity.app/Contents/MacOS/Antigravity',
+          tree: 'launchd(1) → Antigravity(66107)',
+          endpoints: [
+            { addr: '127.0.0.1:51617', lan: false, url: 'http://127.0.0.1:51617' },
+            { addr: '127.0.0.1:51619', lan: false, url: 'http://127.0.0.1:51619' }
+          ]
+        }
+      ];
+
+      var state = {
+        items: [],
+        pinned: new Set(),
+        hidden: new Set(),
+        expandedId: 'web-dashboard',
+        filter: 'all',
+        query: '',
+        collapsedGroups: new Set(),
+        armedKillId: null,
+        armedTimer: null,
+        popoverOpen: true,
+        colorfulIcon: false,
+        showCount: false,
+        lastUpdate: formatNow()
+      };
+
+      function cloneInitial() {
+        return JSON.parse(JSON.stringify(initialItems));
+      }
+
+      function formatNow() {
+        var d = new Date();
+        return [d.getHours(), d.getMinutes(), d.getSeconds()].map(function (n) {
+          return String(n).padStart(2, '0');
+        }).join(':');
+      }
+
+      var statusBarBtn = document.getElementById('statusBarBtn');
+      var watchdogSvg = document.getElementById('watchdogSvg');
+      var mbCountBadge = document.getElementById('mbCountBadge');
+      var popoverAnchor = document.getElementById('popoverAnchor');
+      var idleNote = document.getElementById('idleNote');
+      var reopenBtn = document.getElementById('reopenBtn');
+      var ppTitle = document.getElementById('ppTitle');
+      var ppSubtitle = document.getElementById('ppSubtitle');
+      var ppSearchInput = document.getElementById('ppSearchInput');
+      var ppClearSearch = document.getElementById('ppClearSearch');
+      var ppFilters = document.getElementById('ppFilters');
+      var ppList = document.getElementById('ppList');
+      var ppFooterLeft = document.getElementById('ppFooterLeft');
+      var ppRestoreHiddenBtn = document.getElementById('ppRestoreHiddenBtn');
+      var ppResetBtn = document.getElementById('ppResetBtn');
+      var ppRefreshBtn = document.getElementById('ppRefreshBtn');
+      var ppGearBtn = document.getElementById('ppGearBtn');
+      var ppGearMenu = document.getElementById('ppGearMenu');
+      var ppCloseBtn = document.getElementById('ppCloseBtn');
+      var stageToast = document.getElementById('stageToast');
+      var toastTimer = null;
+
+      function showToast(msg) {
+        stageToast.textContent = msg;
+        stageToast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          stageToast.classList.remove('show');
+        }, 1800);
+      }
+
+      function triggerWatchdogAnim() {
+        watchdogSvg.classList.remove('animate');
+        void watchdogSvg.offsetWidth;
+        watchdogSvg.classList.add('animate');
+      }
+
+      function applyStatusIconAppearance() {
+        var frameEl = watchdogSvg.querySelector('.wd-frame');
+        var doorEl = watchdogSvg.querySelector('.wd-door');
+        var pupFill = watchdogSvg.querySelector('.wd-pup-fill');
+        if (state.colorfulIcon) {
+          frameEl.setAttribute('stroke', '#f59e0b');
+          doorEl.setAttribute('stroke', '#f59e0b');
+          doorEl.setAttribute('fill', '#fbbf24');
+          doorEl.setAttribute('fill-opacity', '0.42');
+          pupFill.setAttribute('fill', '#ffffff');
+          watchdogSvg.style.color = '#f8fafc';
+        } else {
+          frameEl.setAttribute('stroke', 'currentColor');
+          doorEl.setAttribute('stroke', 'currentColor');
+          doorEl.setAttribute('fill', 'currentColor');
+          doorEl.setAttribute('fill-opacity', '0.16');
+          pupFill.setAttribute('fill', 'transparent');
+          watchdogSvg.style.color = '#ffffff';
+        }
+        var visibleCount = state.items.filter(function (it) { return !state.hidden.has(it.id); }).length;
+        mbCountBadge.textContent = String(visibleCount);
+        mbCountBadge.style.display = state.showCount ? 'inline' : 'none';
+
+        document.getElementById('optColorState').textContent = state.colorfulIcon ? 'ON' : 'OFF';
+        document.getElementById('optCountState').textContent = state.showCount ? 'ON' : 'OFF';
+      }
+
+      function setPopoverOpen(open) {
+        state.popoverOpen = open;
+        statusBarBtn.classList.toggle('active', open);
+        popoverAnchor.classList.toggle('closed', !open);
+        idleNote.classList.toggle('show', !open);
+        if (!open) ppGearMenu.classList.remove('open');
+      }
+
+      function resetDemo() {
+        state.items = cloneInitial();
+        state.pinned = new Set();
+        state.hidden = new Set();
+        state.expandedId = 'web-dashboard';
+        state.filter = 'all';
+        state.query = '';
+        state.armedKillId = null;
+        ppSearchInput.value = '';
+        state.lastUpdate = formatNow();
+        renderSim();
+      }
+
+      function renderSim() {
+        var en = isEn();
+        ppTitle.textContent = en ? 'PortPup' : '看门狗';
+        ppSearchInput.placeholder = en
+          ? 'Search port, service, cmd, folder or PID (⌘F)'
+          : '搜索端口、服务名、命令、目录或 PID (⌘F)';
+        ppClearSearch.classList.toggle('show', state.query.length > 0);
+
+        document.getElementById('optColorLabel').textContent = en ? 'Colorful Watchdog Icon' : '彩色菜单栏看门狗';
+        document.getElementById('optCountLabel').textContent = en ? 'Show Port Count Badge' : '显示菜单栏端口计数';
+        document.getElementById('optResetLabel').textContent = en ? 'Reset Demo Services' : '重置演示服务';
+
+        var visible = state.items.filter(function (it) { return !state.hidden.has(it.id); });
+        var devCount = visible.filter(function (it) { return it.group === 'dev'; }).length;
+        var lanCount = visible.filter(function (it) { return it.isLan; }).length;
+        var appCount = visible.filter(function (it) { return it.group === 'app'; }).length;
+        var totalListeners = visible.reduce(function (sum, it) { return sum + 1 + it.extraPorts; }, 0);
+
+        if (en) {
+          ppSubtitle.innerHTML = devCount + ' dev · ' + totalListeners + ' listening' +
+            (lanCount > 0 ? ' · <span class="lan-text">' + lanCount + ' LAN visible</span>' : '');
+        } else {
+          ppSubtitle.innerHTML = devCount + ' 个开发服务 · ' + totalListeners + ' 个监听' +
+            (lanCount > 0 ? ' · <span class="lan-text">' + lanCount + ' 个局域网可见</span>' : '');
+        }
+
+        /* Filter pills */
+        var filterDefs = [
+          { key: 'all', zh: '全部', en: 'All', count: visible.length },
+          { key: 'dev', zh: '开发服务', en: 'Dev', count: devCount },
+          { key: 'lan', zh: '局域网', en: 'LAN', count: lanCount },
+          { key: 'app', zh: '应用', en: 'Apps', count: appCount }
+        ];
+        ppFilters.innerHTML = '';
+        filterDefs.forEach(function (fd) {
+          var btn = document.createElement('button');
+          var active = state.filter === fd.key;
+          var cls = 'pp-filter-pill';
+          if (fd.key === 'lan') {
+            cls += active ? ' lan-active' : (lanCount > 0 ? ' lan-has' : '');
+          } else if (active) {
+            cls += ' active';
+          }
+          btn.className = cls;
+          btn.type = 'button';
+          btn.textContent = (en ? fd.en : fd.zh) + ' (' + fd.count + ')';
+          btn.addEventListener('click', function () {
+            state.filter = fd.key;
+            renderSim();
+          });
+          ppFilters.appendChild(btn);
+        });
+
+        /* Apply filter & query */
+        var q = state.query.trim().toLowerCase();
+        var filtered = visible.filter(function (it) {
+          if (state.filter === 'dev' && it.group !== 'dev') return false;
+          if (state.filter === 'lan' && !it.isLan) return false;
+          if (state.filter === 'app' && it.group !== 'app') return false;
+          if (!q) return true;
+          return [
+            String(it.port), it.name, it.runtime || '', it.framework || '',
+            it.cwd, it.cmd, String(it.pid)
+          ].join(' ').toLowerCase().indexOf(q) !== -1;
+        });
+
+        /* Sort pinned first */
+        filtered.sort(function (a, b) {
+          var ap = state.pinned.has(a.id) ? 0 : 1;
+          var bp = state.pinned.has(b.id) ? 0 : 1;
+          if (ap !== bp) return ap - bp;
+          return 0;
+        });
+
+        ppList.innerHTML = '';
+        if (filtered.length === 0) {
+          var empty = document.createElement('div');
+          empty.className = 'pp-empty';
+          empty.textContent = en ? 'No matching listening services' : '没有匹配的监听端口';
+          ppList.appendChild(empty);
+        } else {
+          var groups = [
+            { key: 'dev', zh: '开发与服务', en: 'Dev & Services' },
+            { key: 'app', zh: '应用程序', en: 'Applications' }
+          ];
+          groups.forEach(function (grp) {
+            var rows = filtered.filter(function (it) { return it.group === grp.key; });
+            if (rows.length === 0) return;
+            var isCollapsed = state.collapsedGroups.has(grp.key);
+            var hdr = document.createElement('div');
+            hdr.className = 'pp-group-hdr';
+            hdr.innerHTML = '<span>' + (en ? grp.en : grp.zh) + '</span><span class="pp-group-line"></span><span class="mono">' + rows.length + ' ' + (isCollapsed ? '›' : '⌄') + '</span>';
+            hdr.addEventListener('click', function () {
+              if (isCollapsed) state.collapsedGroups.delete(grp.key);
+              else state.collapsedGroups.add(grp.key);
+              renderSim();
+            });
+            ppList.appendChild(hdr);
+
+            if (!isCollapsed) {
+              rows.forEach(function (it) {
+                ppList.appendChild(buildRow(it, en));
+              });
+            }
+          });
+        }
+
+        /* Footer */
+        ppFooterLeft.textContent = (en ? 'Updated ' : '更新于 ') + state.lastUpdate + (en ? ' · RAM 18.4 MB' : ' · 内存 18.4 MB');
+
+        if (state.hidden.size > 0) {
+          ppRestoreHiddenBtn.style.display = 'inline-block';
+          ppRestoreHiddenBtn.textContent = en ? ('Restore (' + state.hidden.size + ')') : ('恢复隐藏 (' + state.hidden.size + ')');
+        } else {
+          ppRestoreHiddenBtn.style.display = 'none';
+        }
+
+        var modified = state.items.length !== initialItems.length || state.hidden.size > 0 || state.pinned.size > 0;
+        ppResetBtn.style.display = modified ? 'inline-block' : 'none';
+        ppResetBtn.textContent = en ? 'Reset' : '重置演示';
+
+        applyStatusIconAppearance();
+      }
+
+      function buildRow(it, en) {
+        var expanded = state.expandedId === it.id;
+        var row = document.createElement('div');
+        row.className = 'pp-row' + (expanded ? ' expanded' : '');
+
+        var main = document.createElement('div');
+        main.className = 'pp-row-main';
+
+        var extraHtml = it.extraPorts > 0 ? '<span class="pp-extra-badge mono">+' + it.extraPorts + '</span>' : '';
+        var iconCls = 'pp-kind-icon pp-icon-' + it.iconKind;
+
+        var tagsHtml = '';
+        if (state.pinned.has(it.id)) tagsHtml += '<span class="pp-tag tag-pin">PIN</span>';
+        if (it.runtime) {
+          var rtCls = it.runtime === 'Node' ? 'tag-node' : (it.runtime === 'Bun' ? 'tag-bun' : 'tag-py');
+          tagsHtml += '<span class="pp-tag ' + rtCls + '">' + it.runtime + '</span>';
+        }
+        if (it.framework) tagsHtml += '<span class="pp-tag tag-fw">' + it.framework + '</span>';
+        if (it.isNew) tagsHtml += '<span class="pp-tag tag-new">NEW</span>';
+        if (it.isLan && !expanded) tagsHtml += '<span class="pp-tag tag-lan">LAN</span>';
+
+        main.innerHTML =
+          '<div class="pp-port-col">' +
+            '<span class="pp-port-num mono">' + it.port + '</span>' + extraHtml +
+          '</div>' +
+          '<div class="' + iconCls + ' mono">' + it.iconText + '</div>' +
+          '<div class="pp-info-col">' +
+            '<div class="pp-name-line"><span class="pp-svc-name">' + it.name + '</span>' + tagsHtml + '</div>' +
+            '<div class="pp-sub-line">' + (en ? it.subEn : it.subZh) + '</div>' +
+          '</div>' +
+          '<div class="pp-meta-col">' +
+            '<span>' + it.ram + ' · ' + it.uptime + '</span>' +
+            '<span>' + (expanded ? '⌄' : '›') + '</span>' +
+          '</div>';
+
+        main.addEventListener('click', function () {
+          state.expandedId = expanded ? null : it.id;
+          state.armedKillId = null;
+          renderSim();
+        });
+        row.appendChild(main);
+
+        if (expanded) {
+          var detail = document.createElement('div');
+          detail.className = 'pp-detail';
+
+          it.endpoints.forEach(function (ep) {
+            var epEl = document.createElement('div');
+            epEl.className = 'pp-ep-row';
+            var scopeTxt = ep.lan ? (en ? 'LAN → 192.168.1.42' : '局域网 → 192.168.1.42') : (en ? 'Localhost' : '仅本机');
+
+            var epLeft = document.createElement('div');
+            epLeft.className = 'pp-ep-left';
+            epLeft.innerHTML =
+              '<span class="pp-ep-dot ' + (ep.lan ? 'ep-lan' : 'ep-local') + '"></span>' +
+              '<span class="pp-ep-addr mono">' + ep.addr + '</span>' +
+              '<span class="pp-ep-scope">' + scopeTxt + '</span>';
+
+            var epActs = document.createElement('div');
+            epActs.className = 'pp-ep-actions';
+
+            var openBtn = document.createElement('button');
+            openBtn.className = 'pp-mini-link';
+            openBtn.type = 'button';
+            openBtn.textContent = en ? 'Open' : '打开';
+            openBtn.addEventListener('click', function (e) {
+              e.stopPropagation();
+              showToast((en ? 'Opened ' : '已模拟在浏览器打开 ') + ep.url);
+            });
+
+            var copyBtn = document.createElement('button');
+            copyBtn.className = 'pp-mini-link' + (ep.lan ? ' lan-link' : '');
+            copyBtn.type = 'button';
+            copyBtn.textContent = ep.lan ? (en ? 'Copy LAN' : '复制局域网') : (en ? 'Copy' : '复制');
+            copyBtn.addEventListener('click', function (e) {
+              e.stopPropagation();
+              if (navigator.clipboard) navigator.clipboard.writeText(ep.url).catch(function () {});
+              showToast((en ? 'Copied ' : '已复制 ') + ep.url);
+            });
+
+            epActs.appendChild(openBtn);
+            epActs.appendChild(copyBtn);
+            epEl.appendChild(epLeft);
+            epEl.appendChild(epActs);
+            detail.appendChild(epEl);
+          });
+
+          var kv = document.createElement('div');
+          kv.className = 'pp-kv-grid';
+          kv.innerHTML =
+            '<div class="pp-k">' + (en ? 'Folder' : '工作目录') + '</div><div class="pp-v mono">' + it.cwd + '</div>' +
+            '<div class="pp-k">' + (en ? 'Cmd' : '启动命令') + '</div><div class="pp-v mono">' + it.cmd + '</div>' +
+            '<div class="pp-k">' + (en ? 'Tree' : '进程链') + '</div><div class="pp-v mono">' + it.tree + '</div>' +
+            '<div class="pp-k">' + (en ? 'Status' : '状态') + '</div><div class="pp-v">PID ' + it.pid + ' · ' + it.ram + ' · ' + it.uptime + '</div>';
+          detail.appendChild(kv);
+
+          var actBar = document.createElement('div');
+          actBar.className = 'pp-act-bar';
+
+          function addAct(label, cls, onClick) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'pp-act-btn' + (cls ? ' ' + cls : '');
+            b.textContent = label;
+            b.addEventListener('click', function (e) {
+              e.stopPropagation();
+              onClick();
+            });
+            actBar.appendChild(b);
+          }
+
+          addAct(en ? 'Copy Cmd' : '复制命令', '', function () {
+            if (navigator.clipboard) navigator.clipboard.writeText(it.cmd).catch(function () {});
+            showToast(en ? 'Launch command copied' : '已复制启动命令');
+          });
+
+          addAct(en ? 'Finder' : '目录', '', function () {
+            showToast((en ? 'Revealed ' : '已在 Finder 定位 ') + it.cwd);
+          });
+
+          addAct(en ? 'Terminal' : '终端', '', function () {
+            showToast((en ? 'Opened Ghostty in ' : '已在终端打开 ') + it.cwd);
+          });
+
+          var isPinned = state.pinned.has(it.id);
+          addAct(isPinned ? (en ? 'Unpin' : '取消置顶') : (en ? 'Pin' : '置顶'), isPinned ? 'pin-on' : '', function () {
+            if (isPinned) state.pinned.delete(it.id);
+            else state.pinned.add(it.id);
+            showToast(isPinned ? (en ? 'Unpinned' : '已取消置顶') : (en ? 'Pinned to top' : '已置顶 ' + it.name));
+            renderSim();
+          });
+
+          addAct(en ? 'Hide' : '隐藏', '', function () {
+            state.hidden.add(it.id);
+            if (state.expandedId === it.id) state.expandedId = null;
+            showToast((en ? 'Hidden ' : '已隐藏 ') + it.name);
+            renderSim();
+          });
+
+          addAct(en ? '■ Stop' : '■ 停止', '', function () {
+            state.items = state.items.filter(function (x) { return x.id !== it.id; });
+            state.expandedId = null;
+            showToast('SIGTERM → ' + it.name + ' (PID ' + it.pid + ')');
+            renderSim();
+          });
+
+          var armed = state.armedKillId === it.id;
+          addAct(armed ? (en ? 'Confirm Kill?' : '确认强杀?') : (en ? '⊗ Kill' : '⊗ 强杀'), armed ? 'danger-armed' : '', function () {
+            if (!armed) {
+              state.armedKillId = it.id;
+              clearTimeout(state.armedTimer);
+              state.armedTimer = setTimeout(function () {
+                state.armedKillId = null;
+                renderSim();
+              }, 2600);
+              showToast(en ? 'Click again to confirm SIGKILL' : '再次点击确认发送 SIGKILL 强杀');
+              renderSim();
+            } else {
+              clearTimeout(state.armedTimer);
+              state.armedKillId = null;
+              state.items = state.items.filter(function (x) { return x.id !== it.id; });
+              state.expandedId = null;
+              showToast('SIGKILL → ' + it.name + ' (PID ' + it.pid + ')');
+              renderSim();
+            }
+          });
+
+          detail.appendChild(actBar);
+          row.appendChild(detail);
+        }
+
+        return row;
+      }
+
+      /* Wire Simulator Controls */
+      statusBarBtn.addEventListener('click', function () {
+        triggerWatchdogAnim();
+        setPopoverOpen(!state.popoverOpen);
+      });
+
+      reopenBtn.addEventListener('click', function () {
+        triggerWatchdogAnim();
+        setPopoverOpen(true);
+      });
+
+      ppCloseBtn.addEventListener('click', function () {
+        setPopoverOpen(false);
+      });
+
+      ppRefreshBtn.addEventListener('click', function () {
+        ppRefreshBtn.classList.remove('spinning');
+        void ppRefreshBtn.offsetWidth;
+        ppRefreshBtn.classList.add('spinning');
+        state.lastUpdate = formatNow();
+        renderSim();
+        showToast(isEn() ? 'Scanned via libproc in 1.2ms' : '已通过 libproc 完成即时扫描 (1.2ms)');
+      });
+
+      ppSearchInput.addEventListener('input', function () {
+        state.query = ppSearchInput.value;
+        renderSim();
+      });
+
+      ppClearSearch.addEventListener('click', function () {
+        state.query = '';
+        ppSearchInput.value = '';
+        ppSearchInput.focus();
+        renderSim();
+      });
+
+      ppRestoreHiddenBtn.addEventListener('click', function () {
+        state.hidden.clear();
+        renderSim();
+      });
+
+      ppResetBtn.addEventListener('click', function () {
+        resetDemo();
+        showToast(isEn() ? 'Demo services restored' : '已重置演示服务');
+      });
+
+      ppGearBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        ppGearMenu.classList.toggle('open');
+      });
+
+      document.getElementById('optColorIcon').addEventListener('click', function (e) {
+        e.stopPropagation();
+        state.colorfulIcon = !state.colorfulIcon;
+        triggerWatchdogAnim();
+        applyStatusIconAppearance();
+      });
+
+      document.getElementById('optCountBadge').addEventListener('click', function (e) {
+        e.stopPropagation();
+        state.showCount = !state.showCount;
+        applyStatusIconAppearance();
+      });
+
+      document.getElementById('optMenuReset').addEventListener('click', function (e) {
+        e.stopPropagation();
+        ppGearMenu.classList.remove('open');
+        resetDemo();
+      });
+
+      document.addEventListener('click', function (e) {
+        if (!ppGearMenu.contains(e.target) && e.target !== ppGearBtn) {
+          ppGearMenu.classList.remove('open');
+        }
+      });
+
+      /* Stage Tabs (Interactive vs Real Screenshots) */
+      var interactiveStage = document.getElementById('interactiveStage');
+      var screenshotsPanel = document.getElementById('screenshotsPanel');
+      var stageHint = document.getElementById('stageHint');
+      document.querySelectorAll('[data-stage-tab]').forEach(function (tabBtn) {
+        tabBtn.addEventListener('click', function () {
+          var mode = tabBtn.getAttribute('data-stage-tab');
+          document.querySelectorAll('[data-stage-tab]').forEach(function (b) {
+            b.classList.toggle('active', b === tabBtn);
+          });
+          var isInteractive = mode === 'interactive';
+          interactiveStage.style.display = isInteractive ? 'flex' : 'none';
+          screenshotsPanel.classList.toggle('show', !isInteractive);
+          stageHint.style.visibility = isInteractive ? 'visible' : 'hidden';
+        });
+      });
+
+      /* Screenshot Lightbox */
+      var lightbox = document.getElementById('lightbox');
+      var lightboxImg = document.getElementById('lightboxImg');
+      document.querySelectorAll('[data-zoom]').forEach(function (card) {
+        card.addEventListener('click', function () {
+          lightboxImg.src = card.getAttribute('data-zoom');
+          lightbox.classList.add('open');
+        });
+      });
+      lightbox.addEventListener('click', function () {
+        lightbox.classList.remove('open');
+      });
+
+      /* Clock update inside simulated macOS menubar */
+      function updateClock() {
+        var d = new Date();
+        document.getElementById('mbClock').textContent =
+          String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+      }
+      updateClock();
+      setInterval(updateClock, 30000);
+
+      /* Initialize items before first setLang/renderSim */
+      state.items = cloneInitial();
+
+      /* Language & Theme */
       function setLang(lang) {
-        var isEn = lang === 'en';
-        html.classList.toggle('en', isEn);
-        html.lang = isEn ? 'en' : 'zh-Hans';
-        langBtn.textContent = isEn ? '中文' : 'EN';
+        var en = lang === 'en';
+        html.classList.toggle('en', en);
+        html.lang = en ? 'en' : 'zh-Hans';
+        langBtn.textContent = en ? '中文' : 'EN';
         try { localStorage.setItem('pp-lang', lang); } catch (e) {}
+        renderSim();
       }
 
       try {
@@ -766,10 +2458,12 @@ cp -R dist/PortPup.app /Applications/ && open /Applications/PortPup.app</pre>
           var sysZh = (navigator.language || '').toLowerCase().indexOf('zh') === 0;
           setLang(sysZh ? 'zh' : 'en');
         }
-      } catch (e) {}
+      } catch (e) {
+        renderSim();
+      }
 
       langBtn.addEventListener('click', function () {
-        setLang(html.classList.contains('en') ? 'zh' : 'en');
+        setLang(isEn() ? 'zh' : 'en');
       });
 
       themeBtn.addEventListener('click', function () {
@@ -785,7 +2479,7 @@ cp -R dist/PortPup.app /Applications/ && open /Applications/PortPup.app</pre>
           if (!el) return;
           navigator.clipboard.writeText(el.textContent.trim()).then(function () {
             var old = btn.innerHTML;
-            btn.textContent = html.classList.contains('en') ? 'Copied!' : '已复制';
+            btn.textContent = isEn() ? 'Copied!' : '已复制';
             setTimeout(function () { btn.innerHTML = old; }, 1400);
           });
         });
