@@ -21,20 +21,6 @@
   <img src="https://img.shields.io/badge/开源协议-MIT-A855F7" alt="MIT 开源协议" />
 </p>
 
-<p align="center">
-  <a href="https://xiaokarepo.github.io/PortPup/"><img src="Assets/demo.gif" width="84%" alt="看门狗在线交互演示" /></a>
-</p>
-
-<p align="center">
-  <a href="https://xiaokarepo.github.io/PortPup/"><strong>👉 点击前往官网直接在线模拟操作体验</strong></a>
-</p>
-
-<p align="center">
-  <img src="Assets/screenshot-list.jpg" width="46%" alt="看门狗端口列表" />
-  &nbsp;&nbsp;
-  <img src="Assets/screenshot-detail.jpg" width="46%" alt="看门狗详情与快捷操作" />
-</p>
-
 ---
 
 ## 核心特性
