@@ -1,6 +1,6 @@
 cask "portpup" do
-  version "1.2.0"
-  sha256 "9c3d395f1ed7b8fa233f88cc54866dd68c836677fe1011d36ac12c5d11ad75be"
+  version "1.3.0"
+  sha256 "7690018a84d7b9ff44bc69d829ddab6ecb18ad28e79c70f939a1b58ea9ead5f8"
 
   url "https://github.com/xiaokaRepo/PortPup/releases/download/v#{version}/PortPup-v#{version}-macos-universal.zip"
   name "看门狗 (PortPup)"
