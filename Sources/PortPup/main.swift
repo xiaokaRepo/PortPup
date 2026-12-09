@@ -60,6 +60,63 @@ if let flagIdx = CommandLine.arguments.firstIndex(of: "--export-menubar-preview"
     exit(1)
 }
 
+// Helper CLI flag to export a rendered screenshot of the HUD for visual QA
+if let flagIdx = CommandLine.arguments.firstIndex(of: "--export-hud-preview"),
+   flagIdx + 1 < CommandLine.arguments.count {
+    let outPath = CommandLine.arguments[flagIdx + 1]
+    let app = NSApplication.shared
+    app.setActivationPolicy(.prohibited)
+
+    let size = NSSize(width: GlassTheme.panelWidth, height: GlassTheme.panelHeight)
+    let win = FloatingGlassPanel(contentRect: NSRect(origin: NSPoint(x: -2000, y: -2000), size: size))
+    let vc = PopoverViewController()
+    win.contentViewController = vc
+    win.orderBack(nil)
+
+        let deadline = Date(timeIntervalSinceNow: 0.8)
+        while Date() < deadline {
+            RunLoop.current.run(mode: .default, before: Date(timeIntervalSinceNow: 0.02))
+        }
+        if CommandLine.arguments.contains("--expand-first") {
+            vc.expandFirstVisibleRowForPreview()
+        }
+        vc.view.layoutSubtreeIfNeeded()
+
+    let canvas = NSSize(width: size.width + 64, height: size.height + 64)
+    let outImg = NSImage(size: canvas, flipped: false) { rect in
+        // Subtle dark indigo-violet wallpaper backdrop to show off smoked glass edges
+        let bgGrad = NSGradient(colors: [
+            NSColor(calibratedRed: 0.06, green: 0.07, blue: 0.14, alpha: 1.0),
+            NSColor(calibratedRed: 0.15, green: 0.13, blue: 0.25, alpha: 1.0),
+            NSColor(calibratedRed: 0.08, green: 0.08, blue: 0.15, alpha: 1.0)
+        ])
+        bgGrad?.draw(in: rect, angle: -35)
+
+        if let rep = vc.view.bitmapImageRepForCachingDisplay(in: vc.view.bounds) {
+            vc.view.cacheDisplay(in: vc.view.bounds, to: rep)
+            let destRect = NSRect(x: 32, y: 32, width: size.width, height: size.height)
+            NSGraphicsContext.saveGraphicsState()
+            let clip = NSBezierPath(
+                roundedRect: destRect,
+                xRadius: GlassTheme.panelCornerRadius,
+                yRadius: GlassTheme.panelCornerRadius
+            )
+            clip.addClip()
+            rep.draw(in: destRect)
+            NSGraphicsContext.restoreGraphicsState()
+        }
+        return true
+    }
+
+    if let tiff = outImg.tiffRepresentation,
+       let rep = NSBitmapImageRep(data: tiff),
+       let png = rep.representation(using: .png, properties: [:]) {
+        try? png.write(to: URL(fileURLWithPath: outPath))
+        exit(0)
+    }
+    exit(1)
+}
+
 // Helper CLI flag to verify libproc scanning from terminal during testing
 if CommandLine.arguments.contains("--dump-ports") {
     let raw = LibProcScanner.shared.scanListeningProcesses()

@@ -12,6 +12,11 @@ final class ServiceResolver {
     }
 
     private let homeDir: String = NSHomeDirectory()
+    private let bundleNameCache: NSCache<NSString, NSString> = {
+        let c = NSCache<NSString, NSString>()
+        c.countLimit = 64
+        return c
+    }()
 
     private let systemProcessNames: Set<String> = [
         "ControlCenter", "rapportd", "sharingd", "AirPlayXPCHelper", "mDNSResponder",
@@ -90,11 +95,31 @@ final class ServiceResolver {
 
     private init() {}
 
-    func resolve(_ raw: RawListeningProcess) -> ResolvedProcessItem {
+    func resolve(_ raw: RawListeningProcess, dockerPortMap: [UInt16: [DockerPortBinding]] = [:]) -> ResolvedProcessItem {
         let cmdLine = formatCommandLine(raw.arguments, fallback: raw.executablePath.isEmpty ? raw.processName : raw.executablePath)
         let lowerProc = raw.processName.lowercased()
         let execBase = raw.executablePath.isEmpty ? raw.processName : URL(fileURLWithPath: raw.executablePath).lastPathComponent
         let lowerExecBase = execBase.lowercased()
+
+        // Match Docker / OrbStack / Colima container port bindings if mapped
+        let matchedDocker: [DockerPortBinding] = {
+            guard !dockerPortMap.isEmpty else { return [] }
+            let isContainerHost = lowerProc.contains("docker") || lowerProc.contains("orbstack")
+                || lowerProc.contains("colima") || lowerProc.contains("limactl")
+                || raw.executablePath.lowercased().contains("orbstack")
+                || raw.executablePath.lowercased().contains("docker")
+            guard isContainerHost else { return [] }
+            var unique: [DockerPortBinding] = []
+            var seen = Set<DockerPortBinding>()
+            for ep in raw.endpoints {
+                for b in dockerPortMap[ep.port] ?? [] {
+                    if seen.insert(b).inserted {
+                        unique.append(b)
+                    }
+                }
+            }
+            return unique
+        }()
 
         // 1. Check if macOS system process
         if isSystemProcess(raw) {
@@ -122,8 +147,52 @@ final class ServiceResolver {
                 startTime: raw.startTime,
                 residentMemoryBytes: raw.residentMemoryBytes,
                 endpoints: raw.endpoints,
+                activeConnectionsByPort: raw.activeConnectionsByPort,
+                dockerBindings: [],
                 iconPath: appBundle?.bundlePath ?? raw.executablePath,
                 isSystemProtected: true
+            )
+        }
+
+        // 1b. If matched to running Docker/OrbStack containers, elevate directly into readable container service!
+        if !matchedDocker.isEmpty {
+            let uniqueContainers = Array(Set(matchedDocker.map { $0.containerName })).sorted()
+            let title: String
+            let subtitle: String
+            if uniqueContainers.count == 1, let first = matchedDocker.first {
+                title = first.containerName
+                subtitle = "\(first.image) · \(raw.processName) · PID \(raw.pid)"
+            } else {
+                title = "\(uniqueContainers.first ?? "Docker") +\(uniqueContainers.count - 1)"
+                subtitle = uniqueContainers.joined(separator: ", ") + " · PID \(raw.pid)"
+            }
+            let appBundle = enclosingAppBundle(for: raw.executablePath)
+            return ResolvedProcessItem(
+                id: "\(raw.pid)",
+                pid: raw.pid,
+                ppid: raw.ppid,
+                category: .devService,
+                displayName: title,
+                subtitle: subtitle,
+                runtimeTag: "Docker",
+                frameworkTag: matchedDocker.count == 1 ? matchedDocker.first?.image.split(separator: ":").first.map(String.init) : nil,
+                packageName: nil,
+                packageVersion: nil,
+                packageDescription: nil,
+                projectRoot: nil,
+                scriptPath: nil,
+                currentDirectory: raw.currentDirectory,
+                executablePath: raw.executablePath,
+                commandLine: cmdLine,
+                processName: raw.processName,
+                parentChain: raw.parentChain,
+                startTime: raw.startTime,
+                residentMemoryBytes: raw.residentMemoryBytes,
+                endpoints: raw.endpoints,
+                activeConnectionsByPort: raw.activeConnectionsByPort,
+                dockerBindings: matchedDocker,
+                iconPath: appBundle?.bundlePath,
+                isSystemProtected: false
             )
         }
 
@@ -174,6 +243,8 @@ final class ServiceResolver {
                 startTime: raw.startTime,
                 residentMemoryBytes: raw.residentMemoryBytes,
                 endpoints: raw.endpoints,
+                activeConnectionsByPort: raw.activeConnectionsByPort,
+                dockerBindings: [],
                 iconPath: appBundle?.bundlePath,
                 isSystemProtected: false
             )
@@ -214,6 +285,8 @@ final class ServiceResolver {
                 startTime: raw.startTime,
                 residentMemoryBytes: raw.residentMemoryBytes,
                 endpoints: raw.endpoints,
+                activeConnectionsByPort: raw.activeConnectionsByPort,
+                dockerBindings: [],
                 iconPath: appBundle.bundlePath,
                 isSystemProtected: false
             )
@@ -255,6 +328,8 @@ final class ServiceResolver {
             startTime: raw.startTime,
             residentMemoryBytes: raw.residentMemoryBytes,
             endpoints: raw.endpoints,
+            activeConnectionsByPort: raw.activeConnectionsByPort,
+            dockerBindings: [],
             iconPath: nil,
             isSystemProtected: false
         )
@@ -390,6 +465,8 @@ final class ServiceResolver {
             startTime: raw.startTime,
             residentMemoryBytes: raw.residentMemoryBytes,
             endpoints: raw.endpoints,
+            activeConnectionsByPort: raw.activeConnectionsByPort,
+            dockerBindings: [],
             iconPath: appBundleIcon,
             isSystemProtected: false
         )
@@ -550,6 +627,10 @@ final class ServiceResolver {
         if std.isEmpty || std == "/" || std == homeDir || std == "/tmp" || std == "/private/tmp" || std == "/usr" || std == "/var" || std == "/opt" {
             return true
         }
+        // Avoid blocking on mounted network volumes / FUSE shares during background scanning
+        if std.hasPrefix("/Volumes/") || std.hasPrefix("/Network/") {
+            return true
+        }
         return false
     }
 
@@ -565,6 +646,9 @@ final class ServiceResolver {
 
             let pkgURL = currentURL.appendingPathComponent("package.json")
             if fm.fileExists(atPath: pkgURL.path),
+               let attrs = try? fm.attributesOfItem(atPath: pkgURL.path),
+               let fileSize = (attrs[.size] as? NSNumber)?.uint64Value,
+               fileSize > 0 && fileSize <= 512 * 1024,
                let data = try? Data(contentsOf: pkgURL),
                let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
                 let rawName = (json["name"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -716,11 +800,19 @@ final class ServiceResolver {
         }
 
         guard let appURL = bestAppURL else { return nil }
-        let bundle = Bundle(url: appURL)
-        let displayName = (bundle?.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String)
-            ?? (bundle?.object(forInfoDictionaryKey: "CFBundleName") as? String)
+        let appPath = appURL.path
+        if let cached = bundleNameCache.object(forKey: appPath as NSString) {
+            return (cached as String, appPath)
+        }
+
+        // Read Info.plist directly instead of Bundle(url:) to avoid CoreFoundation's permanent global NSBundle cache.
+        let plistURL = appURL.appendingPathComponent("Contents/Info.plist")
+        let plist = NSDictionary(contentsOf: plistURL)
+        let displayName = (plist?["CFBundleDisplayName"] as? String)
+            ?? (plist?["CFBundleName"] as? String)
             ?? appURL.deletingPathExtension().lastPathComponent
-        return (displayName, appURL.path)
+        bundleNameCache.setObject(displayName as NSString, forKey: appPath as NSString)
+        return (displayName, appPath)
     }
 
     private func isSystemProcess(_ raw: RawListeningProcess) -> Bool {

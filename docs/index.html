@@ -4,11 +4,11 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>看门狗 (PortPup) — 极致轻量的原生 macOS 菜单栏端口管理工具</title>
-  <meta name="description" content="看门狗 (PortPup) 是一款纯原生 Swift / AppKit 编写的 macOS 菜单栏端口管理工具，仅 ~630 KB，空闲 0% CPU，深度识别 Node / Bun / Python 真实服务并支持安全关闭。" />
+  <meta name="description" content="看门狗 (PortPup) 是一款纯原生 Swift / AppKit 编写的 macOS 液态玻璃菜单栏端口管理工具，仅 ~780 KB，待机内存 ~12 MB，空闲 0% CPU，支持 Docker 映射、活跃连接统计与零体积隧道联动。" />
   <link rel="icon" href="assets/app-icon.png" type="image/png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <script>
     (function () {
       try {
@@ -77,7 +77,6 @@
     a { color: inherit; text-decoration: none; }
     button { font-family: inherit; }
 
-    /* mygo.run-style centered vertical hairline rails */
     .frame {
       width: 100%;
       max-width: 1020px;
@@ -90,7 +89,6 @@
       .frame { border-left: none; border-right: none; }
     }
 
-    /* Sticky Frosted Header */
     header {
       position: sticky;
       top: 0;
@@ -179,7 +177,6 @@
 
     .section { border-bottom: 1px solid var(--border); }
 
-    /* Hero */
     .hero {
       padding: 56px 24px 48px;
       text-align: center;
@@ -219,7 +216,7 @@
 
     .hero-sub {
       margin: 0 auto 24px;
-      max-width: 580px;
+      max-width: 590px;
       font-size: 15.5px;
       line-height: 1.65;
       color: var(--fg-muted);
@@ -271,7 +268,7 @@
       background: var(--bg-code);
     }
 
-    /* Showcase Mode Tabs */
+    /* Showcase Stage */
     .stage-wrap {
       max-width: 820px;
       margin: 0 auto;
@@ -343,23 +340,33 @@
       overflow: hidden;
       box-shadow: var(--shadow);
       background:
-        radial-gradient(circle at 18% 22%, rgba(99, 102, 241, 0.36), transparent 46%),
-        radial-gradient(circle at 82% 76%, rgba(168, 85, 247, 0.28), transparent 48%),
-        radial-gradient(circle at 52% 48%, rgba(30, 41, 59, 0.85), #0f0d1a 78%);
-      min-height: 590px;
+        radial-gradient(circle at 15% 18%, rgba(99, 102, 241, 0.34), transparent 46%),
+        radial-gradient(circle at 86% 78%, rgba(168, 85, 247, 0.28), transparent 48%),
+        linear-gradient(155deg, #1b1a2e 0%, #0d0d16 54%, #17162b 100%);
+      min-height: 676px;
       display: flex;
       flex-direction: column;
       user-select: none;
     }
 
-    /* Simulated macOS Menu Bar */
+    /* Decorative subtle light arc matching Liquid Glass wallpaper sheen */
+    .mac-stage::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(520px 180px at 74% 88%, rgba(165, 180, 252, 0.14), transparent 65%);
+      pointer-events: none;
+    }
+
     .mac-menubar {
+      position: relative;
+      z-index: 5;
       height: 30px;
       padding: 0 14px;
-      background: rgba(18, 18, 24, 0.62);
+      background: rgba(14, 14, 20, 0.65);
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.10);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -375,11 +382,7 @@
     }
 
     .mb-app-name { font-weight: 700; }
-
-    .mb-dim {
-      color: rgba(255, 255, 255, 0.62);
-      font-size: 11.5px;
-    }
+    .mb-dim { color: rgba(255, 255, 255, 0.6); font-size: 11.5px; }
 
     @media (max-width: 560px) {
       .mb-hide-sm { display: none; }
@@ -392,16 +395,12 @@
       font-size: 11.5px;
     }
 
-    .mb-tray-icon {
-      opacity: 0.78;
-      display: inline-flex;
-      align-items: center;
-    }
+    .mb-tray-icon { opacity: 0.78; display: inline-flex; align-items: center; }
 
     .pp-status-btn {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 5px;
       height: 22px;
       padding: 0 7px;
       border-radius: 5px;
@@ -410,13 +409,9 @@
       color: #ffffff;
       cursor: pointer;
       transition: background 0.15s, border-color 0.15s;
-      position: relative;
     }
 
-    .pp-status-btn:hover {
-      background: rgba(255, 255, 255, 0.22);
-    }
-
+    .pp-status-btn:hover { background: rgba(255, 255, 255, 0.22); }
     .pp-status-btn.active {
       background: rgba(255, 255, 255, 0.24);
       border-color: rgba(255, 255, 255, 0.22);
@@ -429,7 +424,7 @@
       line-height: 1;
     }
 
-    /* Watchdog Menu Bar 460ms Spring Animation */
+    /* Chill Puppy 460ms Spring Animation */
     .watchdog-svg {
       width: 17px;
       height: 17px;
@@ -437,48 +432,20 @@
       overflow: visible;
     }
 
-    .watchdog-svg.animate .wd-door {
-      animation: wdDoor 460ms cubic-bezier(0.22, 1.4, 0.36, 1);
-      transform-origin: 4px 12px;
-    }
-
     .watchdog-svg.animate .wd-pup {
       animation: wdHop 460ms cubic-bezier(0.22, 1.4, 0.36, 1);
-      transform-origin: 15px 18px;
+      transform-origin: 0px 0px;
     }
 
-    .watchdog-svg.animate .wd-tail {
-      animation: wdTail 460ms ease-in-out;
-      transform-origin: 18px 16px;
-    }
-
-    .watchdog-svg.animate .wd-eyes-open {
-      animation: wdEyesHide 460ms steps(1, end);
-    }
-
+    .watchdog-svg.animate .wd-eyes-open { animation: wdEyesHide 460ms steps(1, end); }
     .watchdog-svg .wd-eyes-happy { opacity: 0; }
-    .watchdog-svg.animate .wd-eyes-happy {
-      animation: wdEyesHappy 460ms steps(1, end);
-    }
-
-    @keyframes wdDoor {
-      0% { transform: scaleX(1); }
-      35% { transform: scaleX(0.78); }
-      100% { transform: scaleX(1); }
-    }
+    .watchdog-svg.animate .wd-eyes-happy { animation: wdEyesHappy 460ms steps(1, end); }
 
     @keyframes wdHop {
-      0% { transform: translateY(0) scale(1); }
-      30% { transform: translateY(-2.4px) scale(1.04); }
-      62% { transform: translateY(0.5px) scale(0.98); }
-      100% { transform: translateY(0) scale(1); }
-    }
-
-    @keyframes wdTail {
-      0%, 100% { transform: rotate(0deg); }
-      25% { transform: rotate(22deg); }
-      55% { transform: rotate(-14deg); }
-      80% { transform: rotate(12deg); }
+      0% { transform: translateY(0) rotate(0deg) scale(1); }
+      25% { transform: translateY(-2.0px) rotate(9deg) scale(1.05); }
+      55% { transform: translateY(0.4px) rotate(-6deg) scale(0.98); }
+      100% { transform: translateY(0) rotate(0deg) scale(1); }
     }
 
     @keyframes wdEyesHide {
@@ -491,156 +458,284 @@
       100% { opacity: 0; }
     }
 
-    /* Stage Canvas & Popover */
     .mac-desktop {
       flex: 1;
-      padding: 18px 18px 26px;
+      padding: 16px 16px 24px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: flex-start;
       position: relative;
+      z-index: 2;
     }
 
-    .popover-anchor {
+    /* Obsidian Liquid Glass Floating HUD */
+    .hud-wrap {
       width: 100%;
-      max-width: 446px;
+      max-width: 462px;
       position: relative;
-      transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.2, 1.15, 0.35, 1);
+      transition: opacity 0.18s ease, transform 0.2s cubic-bezier(0.2, 1.15, 0.35, 1);
     }
 
-    .popover-anchor.closed {
+    .hud-wrap.closed {
       opacity: 0;
       transform: translateY(-8px) scale(0.97);
       pointer-events: none;
       position: absolute;
     }
 
-    .popover-caret {
-      position: absolute;
-      top: -7px;
-      right: 98px;
-      width: 14px;
-      height: 7px;
+    .hud-panel {
+      background: linear-gradient(180deg, rgba(16, 16, 22, 0.88) 0%, rgba(22, 23, 33, 0.72) 55%, rgba(30, 32, 48, 0.58) 100%);
+      backdrop-filter: blur(34px) saturate(140%);
+      -webkit-backdrop-filter: blur(34px) saturate(140%);
+      border: 1px solid rgba(255, 255, 255, 0.17);
+      border-radius: 22px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      color: #f8fafc;
       overflow: hidden;
+      padding: 14px 16px 12px;
     }
 
-    .popover-caret::after {
-      content: "";
-      position: absolute;
-      top: 3px;
-      left: 2px;
-      width: 10px;
-      height: 10px;
-      background: #2f2f33;
-      border-left: 1px solid rgba(255, 255, 255, 0.16);
-      border-top: 1px solid rgba(255, 255, 255, 0.16);
-      transform: rotate(45deg);
-    }
-
-    @media (max-width: 560px) {
-      .popover-caret { right: 86px; }
-    }
-
-    .pp-popover {
-      background: rgba(44, 44, 48, 0.92);
-      backdrop-filter: blur(28px);
-      -webkit-backdrop-filter: blur(28px);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 14px;
-      box-shadow: 0 26px 64px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-      color: #f4f4f5;
-      overflow: hidden;
-    }
-
-    .pp-header {
-      padding: 13px 14px 10px;
+    /* Top Brand Capsule + Circular Glass Controls */
+    .hud-topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      margin-bottom: 11px;
     }
 
-    .pp-title-wrap {
-      display: flex;
+    .hud-brand-pill {
+      height: 28px;
+      padding: 0 10px 0 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.085);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      display: inline-flex;
       align-items: center;
-      gap: 10px;
-    }
-
-    .pp-app-icon {
-      width: 30px;
-      height: 30px;
-      border-radius: 7px;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
-    }
-
-    .pp-title {
-      font-size: 13.5px;
+      gap: 6px;
+      font-size: 12.5px;
       font-weight: 600;
-      line-height: 1.2;
       color: #ffffff;
     }
 
-    .pp-subtitle {
-      font-size: 11px;
-      color: rgba(255, 255, 255, 0.62);
-      margin-top: 2px;
+    .hud-brand-pill img {
+      width: 18px;
+      height: 18px;
+      border-radius: 4.5px;
     }
 
-    .pp-subtitle .lan-text {
-      color: #fb923c;
-      font-weight: 500;
+    .hud-live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #4ade80;
     }
 
-    .pp-refresh-btn {
-      width: 26px;
-      height: 26px;
-      border-radius: 7px;
-      border: none;
-      background: transparent;
+    .hud-top-actions {
+      display: flex;
+      gap: 7px;
+    }
+
+    .hud-circle-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      background: rgba(255, 255, 255, 0.075);
       color: rgba(255, 255, 255, 0.72);
-      cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      transition: background 0.15s, color 0.15s;
+      cursor: pointer;
+      transition: background 0.14s, color 0.14s, border-color 0.14s;
     }
 
-    .pp-refresh-btn:hover {
-      background: rgba(255, 255, 255, 0.1);
+    .hud-circle-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    .hud-circle-btn.on {
+      background: rgba(255, 255, 255, 0.22);
+      border-color: rgba(255, 255, 255, 0.3);
       color: #ffffff;
     }
 
-    .pp-refresh-btn.spinning svg {
-      animation: ppSpin 0.48s ease;
+    /* Filter + Sort Pills */
+    .hud-filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 13px;
     }
 
-    @keyframes ppSpin {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
+    .hud-pill {
+      height: 27px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      background: rgba(255, 255, 255, 0.055);
+      color: rgba(255, 255, 255, 0.68);
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.14s, border-color 0.14s, color 0.14s;
     }
 
-    .pp-search-wrap {
-      padding: 0 14px 10px;
+    .hud-pill:hover {
+      background: rgba(255, 255, 255, 0.10);
+      color: #ffffff;
     }
 
-    .pp-search-box {
+    .hud-pill.active {
+      background: rgba(255, 255, 255, 0.17);
+      border-color: rgba(255, 255, 255, 0.28);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .hud-pill.lan { color: #fb923c; }
+    .hud-pill.lan.active {
+      background: rgba(249, 115, 22, 0.24);
+      border-color: rgba(251, 146, 60, 0.45);
+      color: #fb923c;
+    }
+
+    .hud-pill.sort-pill {
+      margin-left: auto;
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    .hud-pill.sort-pill.active {
+      background: rgba(45, 212, 191, 0.20);
+      border-color: rgba(45, 212, 191, 0.42);
+      color: #5eead4;
+    }
+
+    /* Telemetry Deck */
+    .hud-telemetry {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 162px;
+      gap: 14px;
+      margin-bottom: 12px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 500px) {
+      .hud-telemetry { grid-template-columns: 1fr; }
+    }
+
+    .tel-left {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .tel-top-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      margin-bottom: 4px;
+    }
+
+    .tel-title { font-weight: 600; color: #f8fafc; }
+    .tel-sub { font-size: 10.5px; color: rgba(255, 255, 255, 0.48); }
+
+    .tel-hero-row {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .tel-big {
+      font-size: 27px;
+      font-weight: 700;
+      line-height: 1;
+      color: #ffffff;
+    }
+
+    .tel-unit { font-size: 11.5px; color: rgba(255, 255, 255, 0.65); }
+    .tel-lan-hint { margin-left: auto; font-size: 11px; font-weight: 500; color: #fb923c; }
+
+    .tel-bar {
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.10);
+      overflow: hidden;
+      display: flex;
+      gap: 2px;
+      margin-bottom: 11px;
+    }
+
+    .bar-seg-lan { background: #f45d48; border-radius: 999px; transition: width 0.25s; }
+    .bar-seg-dev { background: rgba(255, 255, 255, 0.90); border-radius: 999px; transition: width 0.25s; }
+    .bar-seg-app { background: rgba(255, 255, 255, 0.28); border-radius: 999px; transition: width 0.25s; }
+
+    .tel-kpis {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .kpi-label { font-size: 10.5px; color: rgba(255, 255, 255, 0.48); margin-bottom: 2px; }
+    .kpi-val { font-size: 14.5px; font-weight: 700; color: #ffffff; }
+
+    /* Elevated Glass Network Card */
+    .tel-card {
+      border-radius: 15px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.045) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.17);
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: border-color 0.14s, background 0.14s;
+    }
+
+    .tel-card:hover { border-color: rgba(255, 255, 255, 0.28); }
+    .card-k { font-size: 10.5px; color: rgba(255, 255, 255, 0.5); }
+    .card-ip { font-size: 14.5px; font-weight: 700; color: #ffffff; margin: 2px 0 8px; }
+    .card-mid { display: flex; justify-content: space-between; align-items: center; margin-bottom: 9px; font-size: 10.5px; }
+    .card-bottom { display: flex; justify-content: space-between; align-items: center; }
+
+    .bright-chip {
+      width: 52px;
+      height: 27px;
+      border-radius: 8px;
+      background: rgba(240, 242, 245, 0.94);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #18181b;
+    }
+
+    /* Search Capsule */
+    .hud-search {
       display: flex;
       align-items: center;
       gap: 7px;
-      height: 30px;
+      height: 31px;
       padding: 0 10px;
-      border-radius: 8px;
-      background: rgba(0, 0, 0, 0.34);
-      border: 1px solid rgba(255, 255, 255, 0.11);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      margin-bottom: 8px;
     }
 
-    .pp-search-box:focus-within {
-      border-color: rgba(96, 165, 250, 0.7);
-      box-shadow: 0 0 0 2px rgba(96, 165, 250, 0.22);
+    .hud-search:focus-within {
+      border-color: rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.08);
     }
 
-    .pp-search-input {
+    .hud-search input {
       flex: 1;
       border: none;
       outline: none;
@@ -649,797 +744,364 @@
       font-size: 12px;
     }
 
-    .pp-search-input::placeholder {
-      color: rgba(255, 255, 255, 0.42);
+    .hud-search input::placeholder { color: rgba(255, 255, 255, 0.44); }
+
+    .keycap {
+      font-size: 10px;
+      color: rgba(255, 255, 255, 0.5);
+      background: rgba(255, 255, 255, 0.07);
+      padding: 2px 5px;
+      border-radius: 4px;
     }
 
-    .pp-clear-x {
+    .clear-x {
       border: none;
-      background: rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.16);
       color: #ffffff;
       width: 15px;
       height: 15px;
       border-radius: 50%;
       font-size: 10px;
-      line-height: 1;
       cursor: pointer;
       display: none;
       align-items: center;
       justify-content: center;
     }
 
-    .pp-clear-x.show { display: inline-flex; }
+    .clear-x.show { display: inline-flex; }
 
-    .pp-filters {
-      padding: 0 14px 10px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    }
-
-    .pp-filter-pill {
-      border: none;
-      height: 23px;
-      padding: 0 10px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 500;
-      cursor: pointer;
-      background: rgba(255, 255, 255, 0.07);
-      color: rgba(255, 255, 255, 0.65);
-      transition: background 0.14s, color 0.14s;
-    }
-
-    .pp-filter-pill:hover {
-      background: rgba(255, 255, 255, 0.12);
-      color: #ffffff;
-    }
-
-    .pp-filter-pill.active {
-      background: rgba(255, 255, 255, 0.19);
-      color: #ffffff;
-      font-weight: 600;
-    }
-
-    .pp-filter-pill.lan-has {
-      color: #fb923c;
-    }
-
-    .pp-filter-pill.lan-active {
-      background: rgba(249, 115, 22, 0.28);
-      color: #fb923c;
-      font-weight: 600;
-    }
-
+    /* Process List */
     .pp-list {
-      max-height: 392px;
+      max-height: 356px;
       overflow-y: auto;
-      padding: 8px 10px;
+      padding-right: 2px;
     }
 
-    .pp-list::-webkit-scrollbar { width: 5px; }
+    .pp-list::-webkit-scrollbar { width: 4px; }
     .pp-list::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.16); border-radius: 999px; }
 
     .pp-group-hdr {
       display: flex;
       align-items: center;
       gap: 8px;
-      padding: 5px 6px;
+      padding: 5px 2px;
       font-size: 11px;
-      color: rgba(255, 255, 255, 0.5);
+      color: rgba(255, 255, 255, 0.48);
+    }
+
+    .pp-group-toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
       cursor: pointer;
     }
 
-    .pp-group-line {
-      flex: 1;
-      height: 1px;
-      background: rgba(255, 255, 255, 0.08);
+    .pp-group-line { flex: 1; height: 1px; background: rgba(255, 255, 255, 0.09); }
+
+    .batch-stop-btn {
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.07);
+      color: #f45d48;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .batch-stop-btn:hover { background: rgba(244, 93, 72, 0.18); }
+    .batch-stop-btn.armed {
+      background: rgba(244, 93, 72, 0.34);
+      border-color: rgba(244, 93, 72, 0.65);
+      color: #ffffff;
     }
 
     .pp-row {
-      border-radius: 9px;
-      margin-bottom: 3px;
-      transition: background 0.14s;
+      border-radius: 12px;
+      margin-bottom: 4px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      transition: background 0.14s, border-color 0.14s;
+    }
+
+    .pp-row:hover {
+      background: rgba(255, 255, 255, 0.055);
+      border-color: rgba(255, 255, 255, 0.10);
     }
 
     .pp-row.expanded {
-      background: rgba(255, 255, 255, 0.06);
+      background: rgba(255, 255, 255, 0.075);
+      border-color: rgba(255, 255, 255, 0.17);
     }
 
     .pp-row-main {
       display: flex;
       align-items: center;
       gap: 9px;
-      padding: 7px 8px;
+      padding: 8px 10px;
       cursor: pointer;
-      border-radius: 9px;
     }
 
-    .pp-row:not(.expanded) .pp-row-main:hover {
-      background: rgba(255, 255, 255, 0.055);
-    }
-
-    .pp-port-col {
-      width: 64px;
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .pp-port-num {
-      font-size: 12.5px;
-      font-weight: 600;
-      color: #ffffff;
-      font-variant-numeric: tabular-nums;
-    }
-
+    .pp-port-col { width: 66px; flex-shrink: 0; display: flex; align-items: center; gap: 4px; }
+    .pp-port-num { font-size: 13px; font-weight: 700; color: #ffffff; font-variant-numeric: tabular-nums; }
     .pp-extra-badge {
-      font-size: 10px;
-      padding: 1px 4px;
-      border-radius: 4px;
-      background: rgba(255, 255, 255, 0.12);
-      color: rgba(255, 255, 255, 0.72);
+      font-size: 9.5px; padding: 1px 4px; border-radius: 4px;
+      background: rgba(255, 255, 255, 0.11); color: rgba(255, 255, 255, 0.72);
     }
 
     .pp-kind-icon {
-      width: 20px;
-      height: 20px;
-      border-radius: 5px;
-      flex-shrink: 0;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 10px;
-      font-weight: 700;
+      width: 22px; height: 22px; border-radius: 6px; flex-shrink: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 10px; font-weight: 700;
     }
 
-    .pp-icon-node { background: rgba(34, 197, 94, 0.22); color: #4ade80; }
-    .pp-icon-bun { background: rgba(244, 63, 94, 0.22); color: #fb7185; }
-    .pp-icon-py { background: rgba(59, 130, 246, 0.22); color: #60a5fa; }
+    .pp-icon-node { background: rgba(34, 197, 94, 0.20); color: #4ade80; }
+    .pp-icon-bun { background: rgba(244, 63, 94, 0.20); color: #fb7185; }
+    .pp-icon-docker { background: rgba(56, 189, 248, 0.22); color: #38bdf8; }
     .pp-icon-app { background: rgba(255, 255, 255, 0.14); color: #e4e4e7; }
 
-    .pp-info-col {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .pp-name-line {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      flex-wrap: wrap;
-    }
-
+    .pp-info-col { flex: 1; min-width: 0; }
+    .pp-name-line { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
     .pp-svc-name {
-      font-size: 12.5px;
-      font-weight: 600;
-      color: #ffffff;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 170px;
+      font-size: 12.5px; font-weight: 600; color: #ffffff;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 145px;
     }
 
-    .pp-tag {
-      font-size: 9.5px;
-      font-weight: 600;
-      padding: 1px 5px;
-      border-radius: 4px;
-      line-height: 1.35;
-    }
-
+    .pp-tag { font-size: 9.5px; font-weight: 600; padding: 1px 5px; border-radius: 4px; line-height: 1.35; }
     .tag-node { background: rgba(34, 197, 94, 0.22); color: #4ade80; }
     .tag-bun { background: rgba(255, 255, 255, 0.12); color: #d4d4d8; }
-    .tag-py { background: rgba(59, 130, 246, 0.24); color: #93c5fd; }
+    .tag-docker { background: rgba(56, 189, 248, 0.22); color: #38bdf8; }
     .tag-fw { background: rgba(168, 85, 247, 0.24); color: #d8b4fe; }
-    .tag-new { background: rgba(34, 197, 94, 0.28); color: #4ade80; }
+    .tag-new { background: rgba(34, 197, 94, 0.26); color: #4ade80; }
     .tag-pin { background: rgba(250, 204, 21, 0.24); color: #fde047; }
-    .tag-lan { background: rgba(249, 115, 22, 0.24); color: #fb923c; }
+    .tag-lan { background: rgba(249, 115, 22, 0.22); color: #fb923c; }
+    .tag-conn { background: rgba(45, 212, 191, 0.20); color: #5eead4; }
 
     .pp-sub-line {
-      font-size: 11px;
-      color: rgba(255, 255, 255, 0.56);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      margin-top: 1px;
+      font-size: 10.5px; color: rgba(255, 255, 255, 0.58);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px;
     }
+
+    .pp-sub-line.has-note { color: rgba(251, 191, 36, 0.9); }
 
     .pp-meta-col {
-      flex-shrink: 0;
-      font-size: 11px;
-      color: rgba(255, 255, 255, 0.5);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-variant-numeric: tabular-nums;
+      flex-shrink: 0; font-size: 10.5px; color: rgba(255, 255, 255, 0.5);
+      display: flex; align-items: center; gap: 5px; font-variant-numeric: tabular-nums;
     }
 
-    /* Expanded Detail Drawer */
     .pp-detail {
       margin: 0 8px 8px;
       padding: 9px 10px;
-      border-radius: 8px;
-      background: rgba(0, 0, 0, 0.24);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.30);
+      border: 1px solid rgba(255, 255, 255, 0.10);
       font-size: 11px;
     }
 
-    .pp-ep-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 5px;
-    }
-
-    .pp-ep-left {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      min-width: 0;
-    }
-
-    .pp-ep-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
-
+    .pp-ep-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
+    .pp-ep-left { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .pp-ep-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
     .ep-local { background: #22c55e; }
     .ep-lan { background: #f59e0b; }
-
-    .pp-ep-addr {
-      color: #f4f4f5;
-      font-weight: 500;
-    }
-
-    .pp-ep-scope {
-      color: rgba(255, 255, 255, 0.5);
-      font-size: 10.5px;
-    }
-
-    .pp-ep-actions {
-      display: flex;
-      gap: 6px;
-      flex-shrink: 0;
-    }
+    .pp-ep-addr { color: #f4f4f5; font-weight: 500; }
+    .pp-ep-scope { color: rgba(255, 255, 255, 0.5); font-size: 10.5px; }
+    .pp-ep-actions { display: flex; gap: 6px; flex-shrink: 0; }
 
     .pp-mini-link {
-      border: none;
-      background: transparent;
-      color: #818cf8;
-      font-size: 10.5px;
-      padding: 2px 4px;
-      border-radius: 4px;
-      cursor: pointer;
+      border: none; background: transparent; color: #7aa7ff;
+      font-size: 10.5px; padding: 2px 4px; border-radius: 4px; cursor: pointer;
     }
-
-    .pp-mini-link:hover {
-      background: rgba(129, 140, 248, 0.16);
-      color: #c7d2fe;
-    }
-
-    .pp-mini-link.lan-link {
-      color: #fb923c;
-    }
-
-    .pp-mini-link.lan-link:hover {
-      background: rgba(251, 146, 60, 0.16);
-    }
+    .pp-mini-link:hover { background: rgba(122, 167, 255, 0.16); }
+    .pp-mini-link.lan-link { color: #fb923c; }
+    .pp-mini-link.note-link { color: #fbbf24; }
 
     .pp-kv-grid {
-      display: grid;
-      grid-template-columns: 56px minmax(0, 1fr);
-      gap: 3px 8px;
-      padding: 6px 0 8px;
-      border-top: 1px solid rgba(255, 255, 255, 0.06);
-      margin-top: 4px;
+      display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 3px 8px;
+      padding: 6px 0 8px; border-top: 1px solid rgba(255, 255, 255, 0.08); margin-top: 4px;
     }
+    .pp-k { color: rgba(255, 255, 255, 0.45); text-align: right; }
+    .pp-v { color: rgba(255, 255, 255, 0.86); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .pp-k { color: rgba(255, 255, 255, 0.45); }
-    .pp-v {
-      color: rgba(255, 255, 255, 0.85);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .pp-act-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-    }
+    .pp-act-bar { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
 
     .pp-act-btn {
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      background: rgba(255, 255, 255, 0.08);
-      color: #e4e4e7;
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      background: rgba(255, 255, 255, 0.075);
+      color: #f4f4f5;
       font-size: 10.5px;
-      padding: 4px 8px;
-      border-radius: 6px;
+      padding: 4px 7px;
+      border-radius: 7px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      transition: background 0.12s, border-color 0.12s, color 0.12s;
+      transition: background 0.12s, border-color 0.12s;
     }
 
-    .pp-act-btn:hover {
-      background: rgba(255, 255, 255, 0.16);
-    }
-
-    .pp-act-btn.pin-on {
-      background: rgba(250, 204, 21, 0.2);
-      border-color: rgba(250, 204, 21, 0.35);
-      color: #fde047;
-    }
-
-    .pp-act-btn.danger-armed {
-      background: rgba(239, 68, 68, 0.35);
-      border-color: rgba(248, 113, 113, 0.65);
-      color: #fecaca;
-      font-weight: 600;
-    }
+    .pp-act-btn:hover { background: rgba(255, 255, 255, 0.15); border-color: rgba(255, 255, 255, 0.20); }
+    .pp-act-btn.pin-on { color: #fbbf24; border-color: rgba(251, 191, 36, 0.35); }
+    .pp-act-btn.danger-armed { background: rgba(244, 93, 72, 0.35); border-color: rgba(244, 93, 72, 0.70); color: #ffffff; font-weight: 600; }
 
     .pp-tunnel-strip {
-      margin-top: 7px;
-      padding: 5px 8px;
-      border-radius: 6px;
-      background: rgba(20, 184, 166, 0.11);
-      border: 1px solid rgba(45, 212, 191, 0.24);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      position: relative;
+      margin-top: 7px; padding: 5px 8px; border-radius: 8px;
+      background: rgba(45, 212, 191, 0.10); border: 1px solid rgba(45, 212, 191, 0.24);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; position: relative;
     }
 
-    .pp-tunnel-label {
-      font-size: 10.5px;
-      color: rgba(255, 255, 255, 0.72);
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      min-width: 0;
-    }
-
+    .pp-tunnel-label { font-size: 10.5px; color: rgba(255, 255, 255, 0.72); display: flex; align-items: center; gap: 5px; }
     .pp-tunnel-btn {
-      border: none;
-      background: rgba(20, 184, 166, 0.22);
-      color: #5eead4;
-      font-size: 10.5px;
-      font-weight: 600;
-      padding: 3px 8px;
-      border-radius: 5px;
-      cursor: pointer;
-      flex-shrink: 0;
+      border: none; background: rgba(45, 212, 191, 0.22); color: #5eead4;
+      font-size: 10.5px; font-weight: 600; padding: 3px 8px; border-radius: 5px; cursor: pointer;
     }
-
-    .pp-tunnel-btn:hover {
-      background: rgba(20, 184, 166, 0.34);
-    }
+    .pp-tunnel-btn:hover { background: rgba(45, 212, 191, 0.34); }
 
     .pp-tunnel-menu {
-      position: absolute;
-      right: 6px;
-      bottom: 30px;
-      width: 268px;
-      background: #1f2024;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 8px;
-      padding: 5px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
-      z-index: 25;
-      display: none;
+      position: absolute; right: 6px; bottom: 30px; width: 266px;
+      background: #1c1d24; border: 1px solid rgba(255, 255, 255, 0.17);
+      border-radius: 9px; padding: 5px; box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65);
+      z-index: 25; display: none;
     }
-
     .pp-tunnel-menu.open { display: block; }
-
-    .pp-tunnel-menu-hdr {
-      font-size: 10px;
-      color: rgba(255, 255, 255, 0.45);
-      padding: 3px 7px 5px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      margin-bottom: 4px;
-    }
-
-    .pp-tunnel-item {
-      width: 100%;
-      border: none;
-      background: transparent;
-      color: #e4e4e7;
-      font-size: 11px;
-      text-align: left;
-      padding: 5px 7px;
-      border-radius: 5px;
-      cursor: pointer;
-      display: block;
-    }
-
-    .pp-tunnel-item:hover { background: rgba(255, 255, 255, 0.1); }
+    .pp-tunnel-menu-hdr { font-size: 10px; color: rgba(255, 255, 255, 0.45); padding: 3px 7px 5px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); margin-bottom: 4px; }
+    .pp-tunnel-item { width: 100%; border: none; background: transparent; color: #e4e4e7; font-size: 11px; text-align: left; padding: 5px 7px; border-radius: 5px; cursor: pointer; display: block; }
+    .pp-tunnel-item:hover { background: rgba(255, 255, 255, 0.10); }
     .pp-tunnel-sub { display: block; font-size: 9.5px; color: rgba(255, 255, 255, 0.48); margin-top: 1px; }
 
-    .pp-empty {
-      padding: 36px 16px;
-      text-align: center;
-      color: rgba(255, 255, 255, 0.56);
-      font-size: 12px;
-    }
+    .pp-empty { padding: 32px 16px; text-align: center; color: rgba(255, 255, 255, 0.5); font-size: 12px; }
 
-    /* Footer inside Popover */
-    .pp-footer {
-      padding: 8px 14px;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    /* Footer */
+    .hud-footer {
+      margin-top: 8px;
+      padding-top: 9px;
+      border-top: 1px solid rgba(255, 255, 255, 0.10);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
       font-size: 11px;
-      color: rgba(255, 255, 255, 0.55);
+      color: rgba(255, 255, 255, 0.5);
       position: relative;
     }
 
-    .pp-footer-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
+    .hud-footer-left { display: flex; align-items: center; gap: 8px; }
+    .hud-footer-right { display: flex; align-items: center; gap: 7px; }
 
     .pp-link-pill {
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: rgba(255, 255, 255, 0.08);
-      color: #e4e4e7;
-      font-size: 10.5px;
-      padding: 2px 7px;
-      border-radius: 5px;
-      cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.07);
+      color: #e4e4e7; font-size: 10px; padding: 2px 7px; border-radius: 999px; cursor: pointer;
     }
-
-    .pp-link-pill:hover { background: rgba(255, 255, 255, 0.16); }
 
     .pp-gear-menu {
-      position: absolute;
-      right: 12px;
-      bottom: 38px;
-      width: 210px;
-      background: #232327;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 9px;
-      padding: 5px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
-      display: none;
-      z-index: 20;
+      position: absolute; right: 0; bottom: 38px; width: 226px;
+      background: #1c1d24; border: 1px solid rgba(255, 255, 255, 0.17);
+      border-radius: 10px; padding: 5px; box-shadow: 0 14px 34px rgba(0, 0, 0, 0.65);
+      display: none; z-index: 25;
     }
-
     .pp-gear-menu.open { display: block; }
-
     .pp-menu-item {
-      width: 100%;
-      border: none;
-      background: transparent;
-      color: #e4e4e7;
-      font-size: 11.5px;
-      text-align: left;
-      padding: 6px 8px;
-      border-radius: 6px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+      width: 100%; border: none; background: transparent; color: #e4e4e7;
+      font-size: 11px; text-align: left; padding: 6px 8px; border-radius: 6px;
+      cursor: pointer; display: flex; align-items: center; justify-content: space-between;
     }
+    .pp-menu-item:hover { background: rgba(255, 255, 255, 0.10); }
 
-    .pp-menu-item:hover { background: rgba(255, 255, 255, 0.1); }
-
-    /* Idle State Hint when Popover Closed */
     .stage-idle-note {
-      display: none;
-      margin: auto;
-      padding: 20px 22px;
-      border-radius: 12px;
-      background: rgba(18, 18, 24, 0.68);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      color: rgba(255, 255, 255, 0.88);
-      text-align: center;
-      max-width: 340px;
-      backdrop-filter: blur(14px);
+      display: none; margin: auto; padding: 20px 22px; border-radius: 14px;
+      background: rgba(16, 16, 24, 0.74); border: 1px solid rgba(255, 255, 255, 0.15);
+      color: rgba(255, 255, 255, 0.9); text-align: center; max-width: 340px; backdrop-filter: blur(16px);
     }
-
     .stage-idle-note.show { display: block; }
-
     .stage-idle-btn {
-      margin-top: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      background: rgba(255, 255, 255, 0.14);
-      color: #ffffff;
-      font-size: 12px;
-      padding: 6px 12px;
-      border-radius: 7px;
-      cursor: pointer;
+      margin-top: 12px; border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.14); color: #ffffff;
+      font-size: 12px; padding: 6px 12px; border-radius: 8px; cursor: pointer;
     }
-
     .stage-idle-btn:hover { background: rgba(255, 255, 255, 0.22); }
 
-    /* Toast Feedback inside Stage */
     .stage-toast {
-      position: absolute;
-      left: 50%;
-      bottom: 14px;
-      transform: translateX(-50%) translateY(10px);
-      background: rgba(15, 15, 18, 0.92);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      color: #ffffff;
-      font-size: 12px;
-      padding: 7px 13px;
-      border-radius: 999px;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.18s, transform 0.18s;
-      z-index: 30;
-      white-space: nowrap;
+      position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%) translateY(10px);
+      background: rgba(12, 12, 16, 0.94); border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #ffffff; font-size: 11.5px; padding: 6px 13px; border-radius: 999px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5); opacity: 0; pointer-events: none;
+      transition: opacity 0.18s, transform 0.18s; z-index: 30; white-space: nowrap;
     }
-
-    .stage-toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
+    .stage-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
     /* Real Screenshots Panel */
     .shots-panel { display: none; }
     .shots-panel.show { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-
-    @media (max-width: 720px) {
-      .shots-panel.show { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 720px) { .shots-panel.show { grid-template-columns: 1fr; } }
 
     .shot-card {
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      background: var(--bg-muted);
-      padding: 10px;
-      box-shadow: var(--shadow);
-      text-align: left;
-      cursor: zoom-in;
+      border: 1px solid var(--border); border-radius: 14px; background: var(--bg-muted);
+      padding: 10px; box-shadow: var(--shadow); text-align: left; cursor: zoom-in;
       transition: transform 0.18s, border-color 0.18s;
     }
-
-    .shot-card:hover {
-      transform: translateY(-2px);
-      border-color: var(--border-strong);
-    }
-
-    .shot-card img {
-      display: block;
-      width: 100%;
-      height: auto;
-      border-radius: 10px;
-    }
-
+    .shot-card:hover { transform: translateY(-2px); border-color: var(--border-strong); }
+    .shot-card img { display: block; width: 100%; height: auto; border-radius: 10px; }
     .shot-caption {
-      padding: 10px 6px 4px;
-      font-size: 12.5px;
-      color: var(--fg-muted);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      padding: 10px 6px 4px; font-size: 12.5px; color: var(--fg-muted);
+      display: flex; justify-content: space-between; align-items: center;
     }
 
-    /* Lightbox */
     .lightbox {
-      position: fixed;
-      inset: 0;
-      z-index: 90;
-      background: rgba(0, 0, 0, 0.8);
-      backdrop-filter: blur(8px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      cursor: zoom-out;
+      position: fixed; inset: 0; z-index: 90; background: rgba(0, 0, 0, 0.82);
+      backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center;
+      padding: 24px; cursor: zoom-out;
     }
-
     .lightbox.open { display: flex; }
-    .lightbox img {
-      max-width: min(92vw, 680px);
-      max-height: 88vh;
-      border-radius: 14px;
-      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.7);
-    }
+    .lightbox img { max-width: min(92vw, 680px); max-height: 88vh; border-radius: 16px; box-shadow: 0 24px 80px rgba(0, 0, 0, 0.7); }
 
     /* Metrics Strip */
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-
-    @media (max-width: 720px) {
-      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-
-    .stat-cell {
-      padding: 22px 24px;
-      border-right: 1px solid var(--border);
-    }
-
+    .stats-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    @media (max-width: 720px) { .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .stat-cell { padding: 22px 24px; border-right: 1px solid var(--border); }
     .stat-cell:last-child { border-right: none; }
-
     @media (max-width: 720px) {
       .stat-cell { border-bottom: 1px solid var(--border); }
       .stat-cell:nth-child(2n) { border-right: none; }
       .stat-cell:nth-last-child(-n+2) { border-bottom: none; }
     }
+    .stat-val { font-size: 24px; font-weight: 700; letter-spacing: -0.03em; margin-bottom: 4px; }
+    .stat-label { font-size: 12.5px; color: var(--fg-muted); }
 
-    .stat-val {
-      font-size: 24px;
-      font-weight: 700;
-      letter-spacing: -0.03em;
-      margin-bottom: 4px;
-    }
+    /* Features Grid */
+    .section-head { padding: 36px 28px 22px; border-bottom: 1px solid var(--border); }
+    .section-head h2 { margin: 0 0 6px; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
+    .section-head p { margin: 0; font-size: 14px; color: var(--fg-muted); }
 
-    .stat-label {
-      font-size: 12.5px;
-      color: var(--fg-muted);
-    }
-
-    /* Feature Grid */
-    .section-head {
-      padding: 36px 28px 22px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .section-head h2 {
-      margin: 0 0 6px;
-      font-size: 20px;
-      font-weight: 600;
-      letter-spacing: -0.02em;
-    }
-
-    .section-head p {
-      margin: 0;
-      font-size: 14px;
-      color: var(--fg-muted);
-    }
-
-    .features-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-
-    @media (max-width: 780px) {
-      .features-grid { grid-template-columns: 1fr; }
-    }
-
-    .feat-cell {
-      padding: 24px;
-      border-right: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
-    }
-
+    .features-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    @media (max-width: 780px) { .features-grid { grid-template-columns: 1fr; } }
+    .feat-cell { padding: 24px; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); }
     .feat-cell:nth-child(3n) { border-right: none; }
     .feat-cell:nth-last-child(-n+3) { border-bottom: none; }
-
     @media (max-width: 780px) {
       .feat-cell { border-right: none; }
       .feat-cell:nth-last-child(-n+3) { border-bottom: 1px solid var(--border); }
       .feat-cell:last-child { border-bottom: none; }
     }
-
-    .feat-title {
-      font-size: 14.5px;
-      font-weight: 600;
-      margin: 0 0 8px;
-    }
-
-    .feat-desc {
-      margin: 0;
-      font-size: 13.5px;
-      line-height: 1.6;
-      color: var(--fg-muted);
-    }
+    .feat-title { font-size: 14.5px; font-weight: 600; margin: 0 0 8px; }
+    .feat-desc { margin: 0; font-size: 13.5px; line-height: 1.6; color: var(--fg-muted); }
 
     /* Install Section */
-    .install-body {
-      padding: 28px;
-      display: grid;
-      gap: 16px;
-    }
-
-    .install-card {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: var(--bg-muted);
-      overflow: hidden;
-    }
-
-    .install-card-head {
-      padding: 10px 14px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--fg-muted);
-    }
-
-    .code-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 14px 16px;
-      background: var(--bg-code);
-      overflow-x: auto;
-    }
-
-    .code-row pre {
-      margin: 0;
-      font-size: 13px;
-      line-height: 1.6;
-      color: var(--fg);
-      white-space: pre;
-    }
-
-    .copy-btn {
-      flex-shrink: 0;
-      height: 28px;
-      padding: 0 10px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--fg-muted);
-      font-size: 12px;
-      cursor: pointer;
-    }
-
+    .install-body { padding: 28px; display: grid; gap: 16px; }
+    .install-card { border: 1px solid var(--border); border-radius: 10px; background: var(--bg-muted); overflow: hidden; }
+    .install-card-head { padding: 10px 14px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; font-weight: 600; color: var(--fg-muted); }
+    .code-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; background: var(--bg-code); overflow-x: auto; }
+    .code-row pre { margin: 0; font-size: 13px; line-height: 1.6; color: var(--fg); white-space: pre; }
+    .copy-btn { flex-shrink: 0; height: 28px; padding: 0 10px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg); color: var(--fg-muted); font-size: 12px; cursor: pointer; }
     .copy-btn:hover { color: var(--fg); border-color: var(--border-strong); }
 
-    .download-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-    }
-
-    @media (max-width: 640px) {
-      .download-grid { grid-template-columns: 1fr; }
-    }
-
-    .dl-link {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 14px 16px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: var(--bg-muted);
-      transition: border-color 0.15s, background 0.15s;
-    }
-
-    .dl-link:hover {
-      border-color: var(--border-strong);
-      background: var(--bg-code);
-    }
-
+    .download-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 640px) { .download-grid { grid-template-columns: 1fr; } }
+    .dl-link { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-muted); transition: border-color 0.15s, background 0.15s; }
+    .dl-link:hover { border-color: var(--border-strong); background: var(--bg-code); }
     .dl-name { font-size: 13.5px; font-weight: 600; margin-bottom: 2px; }
     .dl-meta { font-size: 12px; color: var(--fg-muted); }
 
     footer { margin-top: auto; }
-
-    .footer-inner {
-      padding: 20px 24px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      font-size: 12.5px;
-      color: var(--fg-subtle);
-    }
-
+    .footer-inner { padding: 20px 24px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; font-size: 12.5px; color: var(--fg-subtle); }
     .footer-links { display: flex; gap: 16px; }
     .footer-links a:hover { color: var(--fg); }
 
@@ -1457,7 +1119,7 @@
         <img src="assets/app-icon.png" alt="看门狗 PortPup" />
         <span data-lang="zh">看门狗</span>
         <span data-lang="en">PortPup</span>
-        <span class="brand-tag mono">v1.2.0</span>
+        <span class="brand-tag mono">v1.3.0</span>
       </a>
 
       <nav>
@@ -1482,20 +1144,20 @@
       <div class="frame hero">
         <div class="pill">
           <span class="dot-live"></span>
-          <span data-lang="zh">纯原生 Swift / AppKit · 仅 ~630 KB · macOS 13+</span>
-          <span data-lang="en">Pure Swift / AppKit · ~630 KB · macOS 13+</span>
+          <span data-lang="zh">曜石液态玻璃 HUD · ~780 KB · 待机 12 MB · macOS 13+</span>
+          <span data-lang="en">Obsidian Liquid Glass HUD · ~780 KB · 12 MB RAM · macOS 13+</span>
         </div>
 
         <h1 data-lang="zh">看清每个本地端口背后的真实服务</h1>
         <h1 data-lang="en">See What Is Really Running Behind Every Local Port</h1>
 
         <p class="hero-sub" data-lang="zh">
-          告别动辄 250 MB 的臃肿运行时，也不再面对光秃秃的 <code>node · PID</code>。<br />
-          看门狗直接读取 macOS 内核进程信息，关闭面板即释放内存，空闲 CPU 占用为 0%。
+          告别 250 MB 臃肿运行时与光秃秃的 <code>node · PID</code>。<br />
+          直读 Darwin <code>libproc</code> 与 Docker Socket，支持活跃连接统计、一键穿透与 0% 空闲 CPU。
         </p>
         <p class="hero-sub" data-lang="en">
-          No 250 MB bundled runtimes. No mysterious bare <code>node · PID</code> entries.<br />
-          PortPup reads Darwin <code>libproc</code> directly, frees views on close, and uses 0% idle CPU.
+          No 250 MB bundled runtimes. No bare <code>node · PID</code> entries.<br />
+          Reads Darwin <code>libproc</code> &amp; Docker UNIX sockets directly with live connection counts and 0% idle CPU.
         </p>
 
         <div class="cta-row">
@@ -1504,12 +1166,11 @@
             <span data-lang="en">Install Now (Homebrew / DMG)</span>
           </a>
           <a class="btn-secondary" href="https://github.com/xiaokaRepo/PortPup/releases/latest" target="_blank" rel="noreferrer">
-            <span data-lang="zh">下载 v1.2.0</span>
-            <span data-lang="en">Download v1.2.0</span>
+            <span data-lang="zh">下载 v1.3.0</span>
+            <span data-lang="en">Download v1.3.0</span>
           </a>
         </div>
 
-        <!-- Interactive Showcase / Screenshots Stage -->
         <div class="stage-wrap" id="demo">
           <div class="stage-toolbar">
             <div class="segmented" role="tablist">
@@ -1525,12 +1186,11 @@
 
             <div class="stage-hint" id="stageHint">
               <span class="pulse-dot"></span>
-              <span data-lang="zh">试试点击菜单栏小狗、搜索、筛选或展开进程操作</span>
-              <span data-lang="en">Try clicking the menu bar Watchdog, filters, or process actions</span>
+              <span data-lang="zh">点击菜单栏小狗、切换排序、加备注或尝试内网穿透</span>
+              <span data-lang="en">Try clicking the Watchdog icon, sorting, notes, or tunnel launch</span>
             </div>
           </div>
 
-          <!-- Interactive macOS Stage -->
           <div class="mac-stage" id="interactiveStage">
             <div class="mac-menubar">
               <div class="mb-left">
@@ -1542,37 +1202,31 @@
               </div>
 
               <div class="mb-right">
-                <button class="pp-status-btn active" id="statusBarBtn" type="button" title="Toggle PortPup">
-                  <svg class="watchdog-svg" id="watchdogSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
-                    <!-- Door frame -->
-                    <path class="wd-frame" d="M4 20V5a1.5 1.5 0 0 1 1.5-1.5h6.5a1.5 1.5 0 0 1 1.5 1.5v15" />
-                    <!-- Half-open door leaf -->
-                    <path class="wd-door" d="M4 5l4.2 1.6v11.8L4 20Z" fill="currentColor" fill-opacity="0.16" />
-                    <!-- Floor line -->
-                    <path d="M2.5 20h19" />
-                    <!-- Guard puppy beside doorway -->
-                    <g class="wd-pup">
-                      <ellipse class="wd-pup-fill" cx="15.2" cy="14.2" rx="3.4" ry="3.7" fill="transparent" stroke="none" />
-                      <path class="wd-tail" d="M18.4 16.5c1.1-.4 1.7-1.4 1.5-2.3" />
-                      <path d="M12.6 11.4c-.9-.9-.6-2.4.7-2.4.7 0 1.1.4 1.3.9.4-.1.9-.1 1.3 0 .2-.5.6-.9 1.3-.9 1.3 0 1.6 1.5.7 2.4.6.8.9 1.9.7 3.1-.3 1.7-1.5 2.7-3.4 2.7s-3.1-1-3.4-2.7c-.2-1.2.1-2.3.8-3.1Z" />
-                      <g class="wd-eyes-open" fill="currentColor" stroke="none">
-                        <circle cx="14.1" cy="12.5" r="0.7" />
-                        <circle cx="16.3" cy="12.5" r="0.7" />
-                        <circle cx="15.2" cy="13.5" r="0.65" />
-                      </g>
-                      <g class="wd-eyes-happy" stroke-width="1.2">
-                        <path d="M13.5 12.7l.6-.6.6.6" />
-                        <path d="M15.7 12.7l.6-.6.6.6" />
+                <button class="pp-status-btn active" id="statusBarBtn" type="button" title="Toggle PortPup (Option+Click focus)">
+                  <svg class="watchdog-svg" id="watchdogSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round">
+                    <g transform="translate(12,12.6) rotate(-6)">
+                      <g class="wd-pup">
+                        <path class="wd-head" fill="transparent" d="M 0 -5.45 C 1.05 -5.45, 1.65 -8.25, 3.35 -8.35 C 5.25 -8.45, 6.35 -5.9, 6.15 -3.4 C 7.75 -2.05, 8.95 -0.1, 8.65 1.85 C 8.35 5.25, 4.6 7.45, 0 7.45 C -4.6 7.45, -8.35 5.25, -8.65 1.85 C -8.95 -0.1, -7.75 -2.05, -6.15 -3.4 C -6.35 -5.9, -5.25 -8.45, -3.35 -8.35 C -1.65 -8.25, -1.05 -5.45, 0 -5.45 Z" />
+                        <g class="wd-eyes-open" stroke-width="1.2">
+                          <line x1="-4.85" y1="-0.15" x2="-2.35" y2="-0.45" />
+                          <line x1="2.35" y1="-0.45" x2="4.85" y2="-0.15" />
+                        </g>
+                        <g class="wd-eyes-happy" stroke-width="1.25">
+                          <path d="M -4.65 -0.25 C -4.05 -1.45, -2.85 -1.45, -2.25 -0.25" />
+                          <path d="M 2.25 -0.25 C 2.85 -1.45, 4.05 -1.45, 4.65 -0.25" />
+                        </g>
+                        <ellipse class="wd-nose" cx="0" cy="0.98" rx="1.08" ry="0.66" fill="currentColor" stroke="none" />
+                        <path class="wd-smile" stroke-width="1.05" d="M -1.05 2.35 C -0.55 3.18, 0.55 3.18, 1.05 2.35" />
                       </g>
                     </g>
                   </svg>
-                  <span class="pp-status-count mono" id="mbCountBadge" style="display:none;">6</span>
+                  <span class="pp-status-count mono" id="mbCountBadge" style="display:none;"></span>
                 </button>
 
                 <span class="mb-tray-icon mb-hide-sm" aria-hidden="true">
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1" fill="currentColor"/></svg>
                 </span>
-                <span class="mb-tray-icon" id="mbClock">22:15</span>
+                <span class="mb-tray-icon" id="mbClock">10:20</span>
               </div>
             </div>
 
@@ -1580,76 +1234,113 @@
               <div class="stage-idle-note" id="idleNote">
                 <div style="font-size:13px;font-weight:600;margin-bottom:4px;">
                   <span data-lang="zh">看门狗已收起至菜单栏</span>
-                  <span data-lang="en">PortPup Popover Closed</span>
+                  <span data-lang="en">PortPup HUD Closed</span>
                 </div>
                 <div style="font-size:11.5px;color:rgba(255,255,255,0.68);line-height:1.5;">
                   <span data-lang="zh">视图树与扫描定时器已销毁，后台空闲 CPU 0.0%。</span>
-                  <span data-lang="en">Views & timers released. Idle background CPU is 0.0%.</span>
+                  <span data-lang="en">Views &amp; timers released. Idle background CPU is 0.0%.</span>
                 </div>
                 <button class="stage-idle-btn" id="reopenBtn" type="button">
-                  <span data-lang="zh">点击再次唤醒看门狗</span>
-                  <span data-lang="en">Wake Watchdog Again</span>
+                  <span data-lang="zh">点击唤醒看门狗</span>
+                  <span data-lang="en">Wake PortPup HUD</span>
                 </button>
               </div>
 
-              <div class="popover-anchor" id="popoverAnchor">
-                <div class="popover-caret"></div>
-                <div class="pp-popover">
-                  <div class="pp-header">
-                    <div class="pp-title-wrap">
-                      <img class="pp-app-icon" src="assets/app-icon.png" alt="PortPup" />
-                      <div>
-                        <div class="pp-title" id="ppTitle">看门狗</div>
-                        <div class="pp-subtitle" id="ppSubtitle"></div>
+              <div class="hud-wrap" id="popoverAnchor">
+                <div class="hud-panel">
+                  <div class="hud-topbar">
+                    <div class="hud-brand-pill">
+                      <img src="assets/app-icon.png" alt="PortPup" />
+                      <span id="ppTitle">看门狗</span>
+                      <span class="hud-live-dot"></span>
+                    </div>
+                    <div class="hud-top-actions">
+                      <button class="hud-circle-btn" id="ppPinHudBtn" type="button" title="Pin HUD (⌘P)">📌</button>
+                      <button class="hud-circle-btn" id="ppCloseBtn" type="button" title="Close HUD">⌃</button>
+                    </div>
+                  </div>
+
+                  <div class="hud-filter-row" id="ppFilters"></div>
+
+                  <div class="hud-telemetry">
+                    <div class="tel-left">
+                      <div class="tel-top-line">
+                        <span class="tel-title" id="telOverviewTitle">端口概览</span>
+                        <span class="tel-sub mono" id="telLiveKernel">libproc · 实时</span>
+                      </div>
+                      <div class="tel-hero-row">
+                        <span class="tel-big mono" id="telHeroCount">0</span>
+                        <span class="tel-unit" id="telHeroUnit">监听中</span>
+                        <span class="tel-lan-hint" id="telHeroLan"></span>
+                      </div>
+                      <div class="tel-bar">
+                        <div class="bar-seg-lan" id="barLan" style="width:0%"></div>
+                        <div class="bar-seg-dev" id="barDev" style="width:45%"></div>
+                        <div class="bar-seg-app" id="barApp" style="width:35%"></div>
+                      </div>
+                      <div class="tel-kpis">
+                        <div><div class="kpi-label" id="kpiDevLabel">开发服务</div><div class="kpi-val mono" id="kpiDevVal">0</div></div>
+                        <div><div class="kpi-label" id="kpiLanLabel">局域网暴露</div><div class="kpi-val mono" id="kpiLanVal" style="color:#fb923c;">0</div></div>
+                        <div><div class="kpi-label" id="kpiRamLabel">进程总内存</div><div class="kpi-val mono" id="kpiRamVal">0 MB</div></div>
                       </div>
                     </div>
-                    <button class="pp-refresh-btn" id="ppRefreshBtn" type="button" title="Refresh (⌘R)">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
-                    </button>
-                  </div>
 
-                  <div class="pp-search-wrap">
-                    <div class="pp-search-box">
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                      <input class="pp-search-input" id="ppSearchInput" type="text" autocomplete="off" />
-                      <button class="pp-clear-x" id="ppClearSearch" type="button">×</button>
+                    <div class="tel-card" id="telNetworkCard" title="Click to copy local IP">
+                      <div>
+                        <div class="card-k" id="cardNetLabel">本机网络</div>
+                        <div class="card-ip mono">192.168.5.111</div>
+                      </div>
+                      <div class="card-mid">
+                        <span class="card-k" id="cardSelfRamLabel">自身内存</span>
+                        <span class="mono" style="font-weight:600;color:#fff;">12.0 MB</span>
+                      </div>
+                      <div class="card-bottom">
+                        <div class="bright-chip">
+                          <svg width="20" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <g transform="translate(12,12.6) rotate(-6)">
+                              <path d="M 0 -5.45 C 1.05 -5.45, 1.65 -8.25, 3.35 -8.35 C 5.25 -8.45, 6.35 -5.9, 6.15 -3.4 C 7.75 -2.05, 8.95 -0.1, 8.65 1.85 C 8.35 5.25, 4.6 7.45, 0 7.45 C -4.6 7.45, -8.35 5.25, -8.65 1.85 C -8.95 -0.1, -7.75 -2.05, -6.15 -3.4 C -6.35 -5.9, -5.25 -8.45, -3.35 -8.35 C -1.65 -8.25, -1.05 -5.45, 0 -5.45 Z" />
+                              <line x1="-4.85" y1="-0.15" x2="-2.35" y2="-0.45" stroke-width="1.4" />
+                              <line x1="2.35" y1="-0.45" x2="4.85" y2="-0.15" stroke-width="1.4" />
+                              <ellipse cx="0" cy="0.98" rx="1.08" ry="0.66" fill="currentColor" stroke="none" />
+                              <path d="M -1.05 2.35 C -0.55 3.18, 0.55 3.18, 1.05 2.35" stroke-width="1.2" />
+                            </g>
+                          </svg>
+                        </div>
+                        <div style="text-align:right;">
+                          <div class="card-k" id="cardBottomLabel">空闲 CPU</div>
+                          <div class="mono" id="cardBottomVal" style="font-weight:700;font-size:12px;">0.0%</div>
+                        </div>
+                      </div>
                     </div>
                   </div>
 
-                  <div class="pp-filters" id="ppFilters"></div>
+                  <div class="hud-search">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                    <input id="ppSearchInput" type="text" autocomplete="off" />
+                    <button class="clear-x" id="ppClearSearch" type="button">×</button>
+                    <span class="keycap mono" id="ppKeycap">⌘F</span>
+                  </div>
 
                   <div class="pp-list" id="ppList"></div>
 
-                  <div class="pp-footer">
-                    <div id="ppFooterLeft" class="mono"></div>
-                    <div class="pp-footer-actions">
+                  <div class="hud-footer">
+                    <div class="hud-footer-left">
+                      <span id="ppFooterLeft" class="mono"></span>
                       <button class="pp-link-pill" id="ppRestoreHiddenBtn" type="button" style="display:none;"></button>
                       <button class="pp-link-pill" id="ppResetBtn" type="button" style="display:none;"></button>
-                      <button class="pp-refresh-btn" id="ppGearBtn" type="button" title="Settings">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
-                      </button>
-                      <button class="pp-refresh-btn" id="ppCloseBtn" type="button" title="Close Popover">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>
-                      </button>
+                    </div>
+
+                    <div class="hud-footer-right">
+                      <button class="hud-circle-btn" id="ppRefreshBtn" type="button" title="Refresh (⌘R)">↻</button>
+                      <button class="hud-circle-btn" id="ppGearBtn" type="button" title="Settings">⚙</button>
                     </div>
 
                     <div class="pp-gear-menu" id="ppGearMenu">
-                      <button class="pp-menu-item" id="optColorIcon" type="button">
-                        <span id="optColorLabel"></span>
-                        <span id="optColorState" class="mono">OFF</span>
-                      </button>
-                      <button class="pp-menu-item" id="optCountBadge" type="button">
-                        <span id="optCountLabel"></span>
-                        <span id="optCountState" class="mono">OFF</span>
-                      </button>
-                      <button class="pp-menu-item" id="optTunnelSim" type="button">
-                        <span id="optTunnelLabel"></span>
-                        <span id="optTunnelState" class="mono">ON</span>
-                      </button>
-                      <button class="pp-menu-item" id="optMenuReset" type="button">
-                        <span id="optResetLabel"></span>
-                        <span class="mono">↺</span>
-                      </button>
+                      <button class="pp-menu-item" id="optColorIcon" type="button"><span id="optColorLabel"></span><span id="optColorState" class="mono">OFF</span></button>
+                      <button class="pp-menu-item" id="optCountBadge" type="button"><span id="optCountLabel"></span><span id="optCountState" class="mono">OFF</span></button>
+                      <button class="pp-menu-item" id="optConnsSim" type="button"><span id="optConnsLabel"></span><span id="optConnsState" class="mono">ON</span></button>
+                      <button class="pp-menu-item" id="optTunnelSim" type="button"><span id="optTunnelLabel"></span><span id="optTunnelState" class="mono">ON</span></button>
+                      <button class="pp-menu-item" id="optMenuReset" type="button"><span id="optResetLabel"></span><span class="mono">↺</span></button>
                     </div>
                   </div>
                 </div>
@@ -1659,21 +1350,20 @@
             </div>
           </div>
 
-          <!-- Real Screenshots Panel -->
           <div class="shots-panel" id="screenshotsPanel">
             <div class="shot-card" data-zoom="assets/screenshot-list.jpg">
-              <img src="assets/screenshot-list.jpg" alt="看门狗端口列表界面" loading="lazy" />
+              <img src="assets/screenshot-list.jpg" alt="看门狗端口概览与实时连接数" loading="lazy" />
               <div class="shot-caption">
-                <span data-lang="zh">服务分类 · 快捷筛选 · 实时内存</span>
-                <span data-lang="en">Grouped services · Quick filters · Live RAM</span>
-                <span class="mono">⌘F / ⌘R</span>
+                <span data-lang="zh">曜石玻璃 HUD · 实时连接 · 批量停 Dev</span>
+                <span data-lang="en">Obsidian HUD · Active Conns · Batch Stop</span>
+                <span class="mono">⌘1–4 / ⌘P</span>
               </div>
             </div>
             <div class="shot-card" data-zoom="assets/screenshot-detail.jpg">
               <img src="assets/screenshot-detail.jpg" alt="看门狗进程详情与快捷操作" loading="lazy" />
               <div class="shot-caption">
-                <span data-lang="zh">进程链 · 工作目录 · 停止 / 强杀</span>
-                <span data-lang="en">Process tree · CWD · Stop / Kill</span>
+                <span data-lang="zh">进程链 · 备注标签 · 停止 / 强杀</span>
+                <span data-lang="en">Process tree · Notes · Stop / Kill</span>
                 <span class="mono">SIGTERM</span>
               </div>
             </div>
@@ -1685,20 +1375,20 @@
     <section class="section">
       <div class="frame stats-grid">
         <div class="stat-cell">
-          <div class="stat-val mono">~630 KB</div>
+          <div class="stat-val mono">~780 KB</div>
           <div class="stat-label"><span data-lang="zh">Apple Silicon 应用体积</span><span data-lang="en">Apple Silicon Bundle Size</span></div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-val mono">~12 MB</div>
+          <div class="stat-label"><span data-lang="zh">待机实际内存 (Footprint)</span><span data-lang="en">Idle Physical Footprint</span></div>
         </div>
         <div class="stat-cell">
           <div class="stat-val mono">0.0%</div>
           <div class="stat-label"><span data-lang="zh">关闭面板时后台 CPU</span><span data-lang="en">Idle CPU When Closed</span></div>
         </div>
         <div class="stat-cell">
-          <div class="stat-val mono">0</div>
-          <div class="stat-label"><span data-lang="zh">外部依赖 / 子进程 lsof</span><span data-lang="en">External Deps / lsof Forks</span></div>
-        </div>
-        <div class="stat-cell">
           <div class="stat-val mono">libproc</div>
-          <div class="stat-label"><span data-lang="zh">macOS 内核直读监听套接字</span><span data-lang="en">Direct Darwin Socket Scan</span></div>
+          <div class="stat-label"><span data-lang="zh">macOS 内核直读与 UNIX Socket</span><span data-lang="en">Darwin Kernel &amp; Docker Socket</span></div>
         </div>
       </div>
     </section>
@@ -1706,53 +1396,53 @@
     <section class="section" id="features">
       <div class="frame">
         <div class="section-head">
-          <h2 data-lang="zh">小而美，但该有的细节一个不少</h2>
-          <h2 data-lang="en">Tiny Footprint, Deep Developer Context</h2>
-          <p data-lang="zh">专为高频本地开发、AI Agent Sidecar 与多服务调试打造。</p>
-          <p data-lang="en">Built for local dev servers, AI agent sidecars, and multi-service debugging.</p>
+          <h2 data-lang="zh">小而美，且全部按需开启</h2>
+          <h2 data-lang="en">Tiny Footprint, Modular Power Features</h2>
+          <p data-lang="zh">每一项增强能力都可在设置中独立开关，既保持极简零干扰，又能满足高频本地调试。</p>
+          <p data-lang="en">Toggle every power feature independently in Settings — zero bloat when idle, full context when debugging.</p>
         </div>
 
         <div class="features-grid">
           <div class="feat-cell">
-            <h3 class="feat-title" data-lang="zh">Node / Bun / Python 深度识别</h3>
-            <h3 class="feat-title" data-lang="en">Deep Script &amp; Runtime Context</h3>
-            <p class="feat-desc" data-lang="zh">自动解析自定义 <code>process.title</code>、从入口脚本与工作目录双向查找 <code>package.json</code>，并标注 Next.js、Vite、MCP、FastAPI 等框架与父进程链。</p>
-            <p class="feat-desc" data-lang="en">Resolves custom <code>process.title</code>, traverses both script paths and <code>cwd</code> for <code>package.json</code>, detects frameworks, and traces the full PPID chain.</p>
+            <h3 class="feat-title" data-lang="zh">Docker / OrbStack 真实容器映射</h3>
+            <h3 class="feat-title" data-lang="en">Docker &amp; OrbStack Container Mapping</h3>
+            <p class="feat-desc" data-lang="zh">通过纯原生 UNIX Socket 直连本地 Docker 守护进程，自动把转发端口还原为真实容器名与镜像（如 <code>pg-dev · postgres:16</code>）。</p>
+            <p class="feat-desc" data-lang="en">Queries local Docker / OrbStack UNIX sockets directly with zero CLI forks to reveal real container names and images behind forwarded ports.</p>
           </div>
 
           <div class="feat-cell">
-            <h3 class="feat-title" data-lang="zh">局域网暴露检测 &amp; 真实 IP 复制</h3>
-            <h3 class="feat-title" data-lang="en">LAN Exposure &amp; Real IP Copy</h3>
-            <p class="feat-desc" data-lang="zh">高亮提示绑定在 <code>0.0.0.0</code> / <code>::</code> 的局域网可见端口，自动提取本机内网 IPv4，一键复制 <code>http://192.168.x.x:端口</code> 方便手机调试。</p>
-            <p class="feat-desc" data-lang="en">Highlights ports bound to <code>0.0.0.0</code> / <code>::</code> and detects your active LAN IPv4 so you can copy mobile-ready URLs in one click.</p>
+            <h3 class="feat-title" data-lang="zh">活跃连接数 &amp; 多维排序</h3>
+            <h3 class="feat-title" data-lang="en">Active Connections &amp; Smart Sorting</h3>
+            <p class="feat-desc" data-lang="zh">顺带统计 <code>TSI_S_ESTABLISHED</code> 活跃连接（<code>N 连接</code>），支持在端口升序、内存降序与最近启动间一键切换。</p>
+            <p class="feat-desc" data-lang="en">Displays active established TCP connection badges in the same <code>libproc</code> pass, with instant Port / RAM / Newest sort cycling.</p>
           </div>
 
           <div class="feat-cell">
-            <h3 class="feat-title" data-lang="zh">置顶、隐藏与 NEW 高亮</h3>
-            <h3 class="feat-title" data-lang="en">Pin, Hide &amp; NEW Badge</h3>
-            <p class="feat-desc" data-lang="zh">常用服务一键置顶，常驻噪音服务一键隐藏，2 分钟内新启动的进程自动标绿 <code>NEW</code>，刚起的端口一眼就能找到。</p>
-            <p class="feat-desc" data-lang="en">Pin key services to the top, hide background noise, and spot newly launched processes (&lt;2m) with a crisp <code>NEW</code> badge.</p>
+            <h3 class="feat-title" data-lang="zh">批量停 Dev &amp; 端口备注</h3>
+            <h3 class="feat-title" data-lang="en">Batch Stop Dev &amp; Service Notes</h3>
+            <p class="feat-desc" data-lang="zh">下班前一键优雅停止未置顶的开发服务（自动保护置顶库/守护进程）；支持为常用服务添加可搜索的自定义备注。</p>
+            <p class="feat-desc" data-lang="en">Two-click Stop All Dev (skipping pinned services) and searchable custom notes on any listening service or port.</p>
           </div>
 
           <div class="feat-cell">
             <h3 class="feat-title" data-lang="zh">终端 / 浏览器与穿透联动</h3>
             <h3 class="feat-title" data-lang="en">Terminal, Browser &amp; Tunnels</h3>
-            <p class="feat-desc" data-lang="zh">一键打开浏览器、Finder 或 Ghostty/Warp/iTerm2；零体积自动检测本机 <code>tailcat</code>、<code>cloudflared</code>、<code>Tailscale</code>，一键跳转终端启动穿透。</p>
-            <p class="feat-desc" data-lang="en">Jump to browser, Finder, or Ghostty/Warp/iTerm2; zero-bloat detection for local <code>tailcat</code>, <code>cloudflared</code>, and <code>Tailscale</code> launches tunnels in one click.</p>
+            <p class="feat-desc" data-lang="zh">零体积自动检测本机 <code>tailcat</code>、<code>cloudflared</code>、<code>Tailscale</code> 与 <code>ngrok</code>，展开卡片即可一键跳转终端拉起分享。</p>
+            <p class="feat-desc" data-lang="en">Zero-bloat detection for local <code>tailcat</code>, <code>cloudflared</code>, <code>Tailscale</code>, and <code>ngrok</code> launches tunnels in Terminal in one click.</p>
           </div>
 
           <div class="feat-cell">
-            <h3 class="feat-title" data-lang="zh">PID 防误杀校验</h3>
-            <h3 class="feat-title" data-lang="en">Safe Termination</h3>
-            <p class="feat-desc" data-lang="zh">发送 <code>SIGTERM</code> 或二次确认 <code>SIGKILL</code> 前自动比对 PID 与进程启动时间戳，防止 PID 复用误杀；系统受保护进程自动锁定。</p>
-            <p class="feat-desc" data-lang="en">Re-verifies PID and start timestamp before sending <code>SIGTERM</code> or two-click <code>SIGKILL</code>; system processes are safely locked.</p>
+            <h3 class="feat-title" data-lang="zh">⌥+点击聚焦与悬浮置顶</h3>
+            <h3 class="feat-title" data-lang="en">Option+Click Focus &amp; Floating Pin</h3>
+            <p class="feat-desc" data-lang="zh">按住 <code>⌥</code> 点击菜单栏小狗瞬间聚焦最近启动或最吃内存的服务；右上角支持 <code>📌</code> 固定悬浮玻璃窗置顶。</p>
+            <p class="feat-desc" data-lang="en">Hold <code>⌥</code> while clicking the Watchdog icon to jump straight to the newest or heaviest service; pin HUD floating on top anytime.</p>
           </div>
 
           <div class="feat-cell">
-            <h3 class="feat-title" data-lang="zh">原生开机自启 &amp; 极简内存</h3>
-            <h3 class="feat-title" data-lang="en">Launch at Login &amp; Low RAM</h3>
-            <p class="feat-desc" data-lang="zh">关闭弹窗立刻销毁视图树与扫描定时器，支持 <code>SMAppService</code> 开机自启、中英文切换、菜单栏纯色/彩色看门狗切换。</p>
-            <p class="feat-desc" data-lang="en">Destroys popover views and timers on close. Supports native Launch at Login, bilingual UI, and monochrome or colorful Watchdog icons.</p>
+            <h3 class="feat-title" data-lang="zh">PID 防误杀 &amp; 极低内存</h3>
+            <h3 class="feat-title" data-lang="en">Safe Kill &amp; 12 MB Footprint</h3>
+            <p class="feat-desc" data-lang="zh">跨进程复用缓冲区并降采样缓存应用图标，待机实测仅 ~12 MB；收起面板立即销毁视图与定时器。</p>
+            <p class="feat-desc" data-lang="en">Reuses kernel scan buffers and downsamples app thumbnails to ~12 MB idle footprint; destroys HUD views and timers on close.</p>
           </div>
         </div>
       </div>
@@ -1781,18 +1471,18 @@ brew install --cask portpup</pre>
           </div>
 
           <div class="download-grid">
-            <a class="dl-link" href="https://github.com/xiaokaRepo/PortPup/releases/download/v1.2.0/PortPup-v1.2.0-macos-arm64.zip">
+            <a class="dl-link" href="https://github.com/xiaokaRepo/PortPup/releases/download/v1.3.0/PortPup-v1.3.0-macos-arm64.zip">
               <div>
-                <div class="dl-name">PortPup-v1.2.0-macos-arm64.zip</div>
-                <div class="dl-meta"><span data-lang="zh">Apple Silicon (M1–M4) · ~480 KB</span><span data-lang="en">Apple Silicon (M1–M4) · ~480 KB</span></div>
+                <div class="dl-name">PortPup-v1.3.0-macos-arm64.zip</div>
+                <div class="dl-meta"><span data-lang="zh">Apple Silicon (M1–M4)</span><span data-lang="en">Apple Silicon (M1–M4)</span></div>
               </div>
               <span class="mono">↓</span>
             </a>
 
-            <a class="dl-link" href="https://github.com/xiaokaRepo/PortPup/releases/download/v1.2.0/PortPup-v1.2.0-macos-universal.dmg">
+            <a class="dl-link" href="https://github.com/xiaokaRepo/PortPup/releases/download/v1.3.0/PortPup-v1.3.0-macos-universal.dmg">
               <div>
-                <div class="dl-name">PortPup-v1.2.0-macos-universal.dmg</div>
-                <div class="dl-meta"><span data-lang="zh">Universal (Apple Silicon + Intel) · ~950 KB</span><span data-lang="en">Universal (Apple Silicon + Intel) · ~950 KB</span></div>
+                <div class="dl-name">PortPup-v1.3.0-macos-universal.dmg</div>
+                <div class="dl-meta"><span data-lang="zh">Universal (Apple Silicon + Intel)</span><span data-lang="en">Universal (Apple Silicon + Intel)</span></div>
               </div>
               <span class="mono">↓</span>
             </a>
@@ -1839,36 +1529,9 @@ cp -R dist/PortPup.app /Applications/ && open /Applications/PortPup.app</pre>
       var html = document.documentElement;
       var langBtn = document.getElementById('langBtn');
       var themeBtn = document.getElementById('themeBtn');
-
       function isEn() { return html.classList.contains('en'); }
 
-      /* ----- Interactive PortPup Simulator State ----- */
       var initialItems = [
-        {
-          id: 'web-dashboard',
-          group: 'dev',
-          port: 3000,
-          extraPorts: 1,
-          name: 'web-dashboard',
-          iconKind: 'node',
-          iconText: '{}',
-          runtime: 'Node',
-          framework: 'Vite',
-          isNew: true,
-          isLan: true,
-          subZh: 'vite · ~/Projects/web-dashboard',
-          subEn: 'vite · ~/Projects/web-dashboard',
-          ram: '112 MB',
-          uptime: '42s',
-          pid: 41205,
-          cwd: '~/Projects/web-dashboard',
-          cmd: 'node node_modules/.bin/vite --host --port 3000',
-          tree: 'zsh(1820) → npm(41190) → node(41205)',
-          endpoints: [
-            { addr: '127.0.0.1:3000', lan: false, url: 'http://127.0.0.1:3000' },
-            { addr: '0.0.0.0:3000', lan: true, url: 'http://192.168.1.42:3000' }
-          ]
-        },
         {
           id: 'paseo-daemon',
           group: 'dev',
@@ -1881,17 +1544,45 @@ cp -R dist/PortPup.app /Applications/ && open /Applications/PortPup.app</pre>
           framework: null,
           isNew: false,
           isLan: false,
-          subZh: 'node · PID 27996',
-          subEn: 'node · PID 27996',
-          ram: '87 MB',
+          conns: 0,
+          ramMB: 186,
+          ageSec: 259200,
           uptime: '3d',
-          pid: 27996,
-          cwd: '~/.ssh',
+          pid: 45503,
+          cwd: '~',
           cmd: '"Paseo Daemon"',
-          tree: 'node(27994) → node(27996)',
+          tree: 'node(45501) → node(45503)',
+          sub: 'node · PID 45503',
+          docker: null,
           endpoints: [
-            { addr: '127.0.0.1:6767', lan: false, url: 'http://127.0.0.1:6767' },
-            { addr: '127.0.0.1:63430', lan: false, url: 'http://127.0.0.1:63430' }
+            { addr: '127.0.0.1:6767', lan: false, url: 'http://127.0.0.1:6767', conns: 0 },
+            { addr: '127.0.0.1:55318', lan: false, url: 'http://127.0.0.1:55318', conns: 0 }
+          ]
+        },
+        {
+          id: 'pg-dev',
+          group: 'dev',
+          port: 5432,
+          extraPorts: 0,
+          name: 'pg-dev',
+          iconKind: 'docker',
+          iconText: 'Dk',
+          runtime: 'Docker',
+          framework: 'postgres',
+          isNew: true,
+          isLan: true,
+          conns: 2,
+          ramMB: 124,
+          ageSec: 45,
+          uptime: '45s',
+          pid: 51204,
+          cwd: '~/.orbstack',
+          cmd: 'OrbStack Helper (postgres:16-alpine)',
+          tree: 'launchd(1) → OrbStack(51204)',
+          sub: 'postgres:16-alpine · PID 51204',
+          docker: 'pg-dev (postgres:16-alpine · 5432→5432)',
+          endpoints: [
+            { addr: '0.0.0.0:5432', lan: true, url: 'http://192.168.5.111:5432', conns: 2 }
           ]
         },
         {
@@ -1899,47 +1590,25 @@ cp -R dist/PortPup.app /Applications/ && open /Applications/PortPup.app</pre>
           group: 'dev',
           port: 43717,
           extraPorts: 0,
-          name: 'host-64c1c0df0d8d.js',
+          name: 'host-c11ec66aafe7.js',
           iconKind: 'bun',
           iconText: 'Bn',
           runtime: 'Bun',
           framework: null,
           isNew: false,
           isLan: false,
-          subZh: 'plugin-host/host...3070 · ← magpie',
-          subEn: 'plugin-host/host...3070 · ← magpie',
-          ram: '73 MB',
-          uptime: '35m',
-          pid: 53070,
-          cwd: '~/Library/Application Support/magpie/plugin-host',
-          cmd: 'bun run host-64c1c0df0d8d.js --stdio',
-          tree: 'magpie(17330) → bun(53070)',
+          conns: 1,
+          ramMB: 28,
+          ageSec: 7200,
+          uptime: '2h',
+          pid: 60613,
+          cwd: '~/.config/magpie',
+          cmd: 'bun run host-c11ec66aafe7.js',
+          tree: 'magpie(93721) → bun(60613)',
+          sub: 'plugin-host/host-c11... 60613 · ← magpie',
+          docker: null,
           endpoints: [
-            { addr: '127.0.0.1:43717', lan: false, url: 'http://127.0.0.1:43717' }
-          ]
-        },
-        {
-          id: 'fastapi-svc',
-          group: 'dev',
-          port: 8000,
-          extraPorts: 0,
-          name: 'billing-api',
-          iconKind: 'py',
-          iconText: 'Py',
-          runtime: 'Python',
-          framework: 'FastAPI',
-          isNew: false,
-          isLan: false,
-          subZh: 'uvicorn · ~/Work/billing-api',
-          subEn: 'uvicorn · ~/Work/billing-api',
-          ram: '94 MB',
-          uptime: '14m',
-          pid: 48912,
-          cwd: '~/Work/billing-api',
-          cmd: '.venv/bin/uvicorn app.main:app --reload --port 8000',
-          tree: 'zsh(4012) → python3(48912)',
-          endpoints: [
-            { addr: '127.0.0.1:8000', lan: false, url: 'http://127.0.0.1:8000' }
+            { addr: '127.0.0.1:43717', lan: false, url: 'http://127.0.0.1:43717', conns: 1 }
           ]
         },
         {
@@ -1954,23 +1623,25 @@ cp -R dist/PortPup.app /Applications/ && open /Applications/PortPup.app</pre>
           framework: null,
           isNew: false,
           isLan: true,
-          subZh: 'PID 17330',
-          subEn: 'PID 17330',
-          ram: '64 MB',
-          uptime: '1d',
-          pid: 17330,
-          cwd: '/Applications/Magpie.app',
-          cmd: '/Applications/Magpie.app/Contents/MacOS/magpie',
-          tree: 'launchd(1) → magpie(17330)',
+          conns: 3,
+          ramMB: 152,
+          ageSec: 50400,
+          uptime: '14h',
+          pid: 93721,
+          cwd: '/Applications/magpie.app',
+          cmd: '/Applications/magpie.app/Contents/MacOS/magpie tray',
+          tree: 'launchd(1) → magpie(93721)',
+          sub: 'PID 93721',
+          docker: null,
           endpoints: [
-            { addr: '0.0.0.0:3425', lan: true, url: 'http://192.168.1.42:3425' },
-            { addr: '127.0.0.1:3426', lan: false, url: 'http://127.0.0.1:3426' }
+            { addr: '127.0.0.1:3425', lan: false, url: 'http://127.0.0.1:3425', conns: 1 },
+            { addr: '[::]:3430', lan: true, url: 'http://192.168.5.111:3430', conns: 2 }
           ]
         },
         {
           id: 'antigravity',
           group: 'app',
-          port: 51617,
+          port: 59198,
           extraPorts: 2,
           name: 'Antigravity',
           iconKind: 'app',
@@ -1979,17 +1650,18 @@ cp -R dist/PortPup.app /Applications/ && open /Applications/PortPup.app</pre>
           framework: null,
           isNew: false,
           isLan: false,
-          subZh: 'PID 66107',
-          subEn: 'PID 66107',
-          ram: '215 MB',
+          conns: 4,
+          ramMB: 533,
+          ageSec: 86400,
           uptime: '1d',
-          pid: 66107,
+          pid: 39177,
           cwd: '/Applications/Antigravity.app',
           cmd: '/Applications/Antigravity.app/Contents/MacOS/Antigravity',
-          tree: 'launchd(1) → Antigravity(66107)',
+          tree: 'launchd(1) → Antigravity(39177)',
+          sub: 'language_server · PID 39177',
+          docker: null,
           endpoints: [
-            { addr: '127.0.0.1:51617', lan: false, url: 'http://127.0.0.1:51617' },
-            { addr: '127.0.0.1:51619', lan: false, url: 'http://127.0.0.1:51619' }
+            { addr: '127.0.0.1:59198', lan: false, url: 'http://127.0.0.1:59198', conns: 4 }
           ]
         }
       ];
@@ -1998,29 +1670,29 @@ cp -R dist/PortPup.app /Applications/ && open /Applications/PortPup.app</pre>
         items: [],
         pinned: new Set(),
         hidden: new Set(),
-        expandedId: 'web-dashboard',
+        notes: { 'pg-dev': '本地主库' },
+        expandedId: 'pg-dev',
         filter: 'all',
+        sortMode: 'port',
         query: '',
         collapsedGroups: new Set(),
         armedKillId: null,
+        armedBatchStop: false,
         armedTimer: null,
         popoverOpen: true,
+        hudPinned: false,
         colorfulIcon: false,
         showCount: false,
+        showConns: true,
         simulateTunnels: true,
         openTunnelId: null,
         lastUpdate: formatNow()
       };
 
-      function cloneInitial() {
-        return JSON.parse(JSON.stringify(initialItems));
-      }
-
+      function cloneInitial() { return JSON.parse(JSON.stringify(initialItems)); }
       function formatNow() {
         var d = new Date();
-        return [d.getHours(), d.getMinutes(), d.getSeconds()].map(function (n) {
-          return String(n).padStart(2, '0');
-        }).join(':');
+        return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
       }
 
       var statusBarBtn = document.getElementById('statusBarBtn');
@@ -2030,9 +1702,9 @@ cp -R dist/PortPup.app /Applications/ && open /Applications/PortPup.app</pre>
       var idleNote = document.getElementById('idleNote');
       var reopenBtn = document.getElementById('reopenBtn');
       var ppTitle = document.getElementById('ppTitle');
-      var ppSubtitle = document.getElementById('ppSubtitle');
       var ppSearchInput = document.getElementById('ppSearchInput');
       var ppClearSearch = document.getElementById('ppClearSearch');
+      var ppKeycap = document.getElementById('ppKeycap');
       var ppFilters = document.getElementById('ppFilters');
       var ppList = document.getElementById('ppList');
       var ppFooterLeft = document.getElementById('ppFooterLeft');
@@ -2042,6 +1714,7 @@ cp -R dist/PortPup.app /Applications/ && open /Applications/PortPup.app</pre>
       var ppGearBtn = document.getElementById('ppGearBtn');
       var ppGearMenu = document.getElementById('ppGearMenu');
       var ppCloseBtn = document.getElementById('ppCloseBtn');
+      var ppPinHudBtn = document.getElementById('ppPinHudBtn');
       var stageToast = document.getElementById('stageToast');
       var toastTimer = null;
 
@@ -2049,9 +1722,7 @@ cp -R dist/PortPup.app /Applications/ && open /Applications/PortPup.app</pre>
         stageToast.textContent = msg;
         stageToast.classList.add('show');
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(function () {
-          stageToast.classList.remove('show');
-        }, 1800);
+        toastTimer = setTimeout(function () { stageToast.classList.remove('show'); }, 1850);
       }
 
       function triggerWatchdogAnim() {
@@ -2061,30 +1732,27 @@ cp -R dist/PortPup.app /Applications/ && open /Applications/PortPup.app</pre>
       }
 
       function applyStatusIconAppearance() {
-        var frameEl = watchdogSvg.querySelector('.wd-frame');
-        var doorEl = watchdogSvg.querySelector('.wd-door');
-        var pupFill = watchdogSvg.querySelector('.wd-pup-fill');
+        var headEl = watchdogSvg.querySelector('.wd-head');
+        var noseEl = watchdogSvg.querySelector('.wd-nose');
         if (state.colorfulIcon) {
-          frameEl.setAttribute('stroke', '#f59e0b');
-          doorEl.setAttribute('stroke', '#f59e0b');
-          doorEl.setAttribute('fill', '#fbbf24');
-          doorEl.setAttribute('fill-opacity', '0.42');
-          pupFill.setAttribute('fill', '#ffffff');
-          watchdogSvg.style.color = '#f8fafc';
+          headEl.setAttribute('fill', '#ffffff');
+          headEl.setAttribute('stroke', '#1c1917');
+          noseEl.setAttribute('fill', '#1c1917');
+          watchdogSvg.style.color = '#1c1917';
         } else {
-          frameEl.setAttribute('stroke', 'currentColor');
-          doorEl.setAttribute('stroke', 'currentColor');
-          doorEl.setAttribute('fill', 'currentColor');
-          doorEl.setAttribute('fill-opacity', '0.16');
-          pupFill.setAttribute('fill', 'transparent');
+          headEl.setAttribute('fill', 'transparent');
+          headEl.setAttribute('stroke', 'currentColor');
+          noseEl.setAttribute('fill', 'currentColor');
           watchdogSvg.style.color = '#ffffff';
         }
-        var visibleCount = state.items.filter(function (it) { return !state.hidden.has(it.id); }).length;
-        mbCountBadge.textContent = String(visibleCount);
+        var visible = state.items.filter(function (it) { return !state.hidden.has(it.id); });
+        var devCount = visible.filter(function (it) { return it.group === 'dev'; }).length;
+        mbCountBadge.textContent = String(devCount);
         mbCountBadge.style.display = state.showCount ? 'inline' : 'none';
 
         document.getElementById('optColorState').textContent = state.colorfulIcon ? 'ON' : 'OFF';
         document.getElementById('optCountState').textContent = state.showCount ? 'ON' : 'OFF';
+        document.getElementById('optConnsState').textContent = state.showConns ? 'ON' : 'OFF';
         document.getElementById('optTunnelState').textContent = state.simulateTunnels ? 'ON' : 'OFF';
       }
 
@@ -2100,10 +1768,13 @@ cp -R dist/PortPup.app /Applications/ && open /Applications/PortPup.app</pre>
         state.items = cloneInitial();
         state.pinned = new Set();
         state.hidden = new Set();
-        state.expandedId = 'web-dashboard';
+        state.notes = { 'pg-dev': '本地主库' };
+        state.expandedId = 'pg-dev';
         state.filter = 'all';
+        state.sortMode = 'port';
         state.query = '';
         state.armedKillId = null;
+        state.armedBatchStop = false;
         ppSearchInput.value = '';
         state.lastUpdate = formatNow();
         renderSim();
@@ -2112,76 +1783,99 @@ cp -R dist/PortPup.app /Applications/ && open /Applications/PortPup.app</pre>
       function renderSim() {
         var en = isEn();
         ppTitle.textContent = en ? 'PortPup' : '看门狗';
-        ppSearchInput.placeholder = en
-          ? 'Search port, service, cmd, folder or PID (⌘F)'
-          : '搜索端口、服务名、命令、目录或 PID (⌘F)';
+        ppSearchInput.placeholder = en ? 'Search port (:5432), service, note, Docker, PID' : '搜索端口 (:5432)、服务名、备注、容器或 PID (⌘F)';
         ppClearSearch.classList.toggle('show', state.query.length > 0);
+        ppKeycap.style.display = state.query.length > 0 ? 'none' : 'inline';
 
-        document.getElementById('optColorLabel').textContent = en ? 'Colorful Watchdog Icon' : '彩色菜单栏看门狗';
-        document.getElementById('optCountLabel').textContent = en ? 'Show Port Count Badge' : '显示菜单栏端口计数';
-        document.getElementById('optTunnelLabel').textContent = en ? 'Detected Local Tunnels' : '模拟已安装 tailcat / cloudflared';
-        document.getElementById('optResetLabel').textContent = en ? 'Reset Demo Services' : '重置演示服务';
+        document.getElementById('optColorLabel').textContent = en ? 'Colorful Watchdog Icon' : '彩色菜单栏小狗图标';
+        document.getElementById('optCountLabel').textContent = en ? 'Show Dev Count in Bar' : '菜单栏显示开发服务数';
+        document.getElementById('optConnsLabel').textContent = en ? 'Active Connections Badge' : '显示活跃连接数 (conn)';
+        document.getElementById('optTunnelLabel').textContent = en ? 'Simulate Local Tunnels' : '模拟已安装 tailcat / cloudflared';
+        document.getElementById('optResetLabel').textContent = en ? 'Reset Demo Services' : '重置演示数据';
 
         var visible = state.items.filter(function (it) { return !state.hidden.has(it.id); });
         var devCount = visible.filter(function (it) { return it.group === 'dev'; }).length;
-        var lanCount = visible.filter(function (it) { return it.isLan; }).length;
+        var lanItems = visible.filter(function (it) { return it.isLan; }).length;
         var appCount = visible.filter(function (it) { return it.group === 'app'; }).length;
-        var totalListeners = visible.reduce(function (sum, it) { return sum + 1 + it.extraPorts; }, 0);
+        var totalPorts = visible.reduce(function (s, it) { return s + 1 + it.extraPorts; }, 0);
+        var totalRAM = visible.reduce(function (s, it) { return s + it.ramMB; }, 0);
 
-        if (en) {
-          ppSubtitle.innerHTML = devCount + ' dev · ' + totalListeners + ' listening' +
-            (lanCount > 0 ? ' · <span class="lan-text">' + lanCount + ' LAN visible</span>' : '');
-        } else {
-          ppSubtitle.innerHTML = devCount + ' 个开发服务 · ' + totalListeners + ' 个监听' +
-            (lanCount > 0 ? ' · <span class="lan-text">' + lanCount + ' 个局域网可见</span>' : '');
-        }
+        document.getElementById('telOverviewTitle').textContent = en ? 'Port Overview' : '端口概览';
+        document.getElementById('telLiveKernel').textContent = en ? 'libproc · Live' : 'libproc · 实时';
+        document.getElementById('telHeroCount').textContent = String(totalPorts);
+        document.getElementById('telHeroUnit').textContent = en ? 'listening' : '监听中';
+        document.getElementById('telHeroLan').textContent = lanItems > 0 ? (en ? lanItems + ' LAN' : lanItems + ' 个局域网可见') : '';
+        document.getElementById('kpiDevLabel').textContent = en ? 'Dev Services' : '开发服务';
+        document.getElementById('kpiDevVal').textContent = String(devCount);
+        document.getElementById('kpiLanLabel').textContent = en ? 'LAN Exposed' : '局域网暴露';
+        document.getElementById('kpiLanVal').textContent = String(lanItems);
+        document.getElementById('kpiRamLabel').textContent = en ? 'Total RAM' : '进程总内存';
+        document.getElementById('kpiRamVal').textContent = totalRAM >= 1024 ? (totalRAM / 1024).toFixed(1) + ' GB' : totalRAM + ' MB';
 
-        /* Filter pills */
+        document.getElementById('cardNetLabel').textContent = en ? 'Network' : '本机网络';
+        document.getElementById('cardSelfRamLabel').textContent = en ? 'App RAM' : '自身内存';
+        document.getElementById('cardBottomLabel').textContent = state.simulateTunnels ? (en ? 'Tunnels' : '穿透工具') : (en ? 'Idle CPU' : '空闲 CPU');
+        document.getElementById('cardBottomVal').textContent = state.simulateTunnels ? (en ? '2 ready' : '2 个就绪') : '0.0%';
+        document.getElementById('cardBottomVal').style.color = state.simulateTunnels ? '#5eead4' : '#ffffff';
+
+        var denom = Math.max(visible.length, 1);
+        document.getElementById('barLan').style.width = Math.round((lanItems / denom) * 100) + '%';
+        document.getElementById('barDev').style.width = Math.round((devCount / denom) * 100) + '%';
+        document.getElementById('barApp').style.width = Math.max(10, Math.round((appCount / denom) * 100)) + '%';
+
+        /* Filter Pills + Trailing Sort Pill */
         var filterDefs = [
           { key: 'all', zh: '全部', en: 'All', count: visible.length },
           { key: 'dev', zh: '开发服务', en: 'Dev', count: devCount },
-          { key: 'lan', zh: '局域网', en: 'LAN', count: lanCount },
+          { key: 'lan', zh: '局域网', en: 'LAN', count: lanItems },
           { key: 'app', zh: '应用', en: 'Apps', count: appCount }
         ];
         ppFilters.innerHTML = '';
         filterDefs.forEach(function (fd) {
           var btn = document.createElement('button');
           var active = state.filter === fd.key;
-          var cls = 'pp-filter-pill';
-          if (fd.key === 'lan') {
-            cls += active ? ' lan-active' : (lanCount > 0 ? ' lan-has' : '');
-          } else if (active) {
-            cls += ' active';
-          }
-          btn.className = cls;
+          btn.className = 'hud-pill' + (fd.key === 'lan' ? ' lan' : '') + (active ? ' active' : '');
           btn.type = 'button';
-          btn.textContent = (en ? fd.en : fd.zh) + ' (' + fd.count + ')';
-          btn.addEventListener('click', function () {
-            state.filter = fd.key;
-            renderSim();
-          });
+          btn.textContent = (en ? fd.en : fd.zh) + ' ' + fd.count;
+          btn.addEventListener('click', function () { state.filter = fd.key; renderSim(); });
           ppFilters.appendChild(btn);
         });
 
-        /* Apply filter & query */
+        var sortNames = {
+          port: en ? '⇅ Port' : '⇅ 端口',
+          ram: en ? '⇅ RAM' : '⇅ 内存',
+          newest: en ? '⇅ Newest' : '⇅ 最新'
+        };
+        var sortBtn = document.createElement('button');
+        sortBtn.type = 'button';
+        sortBtn.className = 'hud-pill sort-pill' + (state.sortMode !== 'port' ? ' active' : '');
+        sortBtn.textContent = sortNames[state.sortMode];
+        sortBtn.addEventListener('click', function () {
+          var order = ['port', 'ram', 'newest'];
+          state.sortMode = order[(order.indexOf(state.sortMode) + 1) % order.length];
+          renderSim();
+          showToast((en ? 'Sort: ' : '排序: ') + sortNames[state.sortMode]);
+        });
+        ppFilters.appendChild(sortBtn);
+
         var q = state.query.trim().toLowerCase();
+        if (q.indexOf(':') === 0 && q.length > 1) q = q.slice(1);
         var filtered = visible.filter(function (it) {
           if (state.filter === 'dev' && it.group !== 'dev') return false;
           if (state.filter === 'lan' && !it.isLan) return false;
           if (state.filter === 'app' && it.group !== 'app') return false;
           if (!q) return true;
-          return [
-            String(it.port), it.name, it.runtime || '', it.framework || '',
-            it.cwd, it.cmd, String(it.pid)
-          ].join(' ').toLowerCase().indexOf(q) !== -1;
+          var note = state.notes[it.id] || '';
+          return [String(it.port), it.name, it.runtime || '', it.framework || '', it.cwd, it.cmd, String(it.pid), note, it.docker || ''].join(' ').toLowerCase().indexOf(q) !== -1;
         });
 
-        /* Sort pinned first */
         filtered.sort(function (a, b) {
           var ap = state.pinned.has(a.id) ? 0 : 1;
           var bp = state.pinned.has(b.id) ? 0 : 1;
           if (ap !== bp) return ap - bp;
-          return 0;
+          if (state.sortMode === 'ram') return b.ramMB - a.ramMB;
+          if (state.sortMode === 'newest') return a.ageSec - b.ageSec;
+          return a.port - b.port;
         });
 
         ppList.innerHTML = '';
@@ -2201,36 +1895,58 @@ cp -R dist/PortPup.app /Applications/ && open /Applications/PortPup.app</pre>
             var isCollapsed = state.collapsedGroups.has(grp.key);
             var hdr = document.createElement('div');
             hdr.className = 'pp-group-hdr';
-            hdr.innerHTML = '<span>' + (en ? grp.en : grp.zh) + '</span><span class="pp-group-line"></span><span class="mono">' + rows.length + ' ' + (isCollapsed ? '›' : '⌄') + '</span>';
-            hdr.addEventListener('click', function () {
-              if (isCollapsed) state.collapsedGroups.delete(grp.key);
-              else state.collapsedGroups.add(grp.key);
+
+            var toggle = document.createElement('div');
+            toggle.className = 'pp-group-toggle';
+            toggle.innerHTML = '<span>' + (en ? grp.en : grp.zh) + '</span><span class="pp-group-line"></span><span class="mono">' + rows.length + ' ' + (isCollapsed ? '›' : '⌄') + '</span>';
+            toggle.addEventListener('click', function () {
+              if (isCollapsed) state.collapsedGroups.delete(grp.key); else state.collapsedGroups.add(grp.key);
               renderSim();
             });
+            hdr.appendChild(toggle);
+
+            if (grp.key === 'dev') {
+              var stoppable = rows.filter(function (r) { return !state.pinned.has(r.id); });
+              if (stoppable.length >= 2) {
+                var bBtn = document.createElement('button');
+                bBtn.type = 'button';
+                bBtn.className = 'batch-stop-btn' + (state.armedBatchStop ? ' armed' : '');
+                bBtn.textContent = state.armedBatchStop
+                  ? (en ? 'Confirm ' + stoppable.length + '?' : '确认停 ' + stoppable.length + '?')
+                  : (en ? 'Stop Dev' : '停 Dev');
+                bBtn.addEventListener('click', function (e) {
+                  e.stopPropagation();
+                  if (!state.armedBatchStop) {
+                    state.armedBatchStop = true;
+                    renderSim();
+                    showToast(en ? 'Click again to stop unpinned dev services' : '再次点击停止所有未置顶开发服务');
+                    setTimeout(function () { if (state.armedBatchStop) { state.armedBatchStop = false; renderSim(); } }, 2800);
+                  } else {
+                    state.armedBatchStop = false;
+                    var killIds = new Set(stoppable.map(function (s) { return s.id; }));
+                    state.items = state.items.filter(function (x) { return !killIds.has(x.id); });
+                    showToast((en ? 'Sent SIGTERM to ' : '已停止 ') + stoppable.length + (en ? ' dev services' : ' 个开发服务'));
+                    renderSim();
+                  }
+                });
+                hdr.appendChild(bBtn);
+              }
+            }
             ppList.appendChild(hdr);
 
             if (!isCollapsed) {
-              rows.forEach(function (it) {
-                ppList.appendChild(buildRow(it, en));
-              });
+              rows.forEach(function (it) { ppList.appendChild(buildRow(it, en)); });
             }
           });
         }
 
-        /* Footer */
-        ppFooterLeft.textContent = (en ? 'Updated ' : '更新于 ') + state.lastUpdate + (en ? ' · RAM 18.4 MB' : ' · 内存 18.4 MB');
-
-        if (state.hidden.size > 0) {
-          ppRestoreHiddenBtn.style.display = 'inline-block';
-          ppRestoreHiddenBtn.textContent = en ? ('Restore (' + state.hidden.size + ')') : ('恢复隐藏 (' + state.hidden.size + ')');
-        } else {
-          ppRestoreHiddenBtn.style.display = 'none';
-        }
+        ppFooterLeft.textContent = (en ? 'Updated ' : '更新于 ') + state.lastUpdate;
+        ppRestoreHiddenBtn.style.display = state.hidden.size > 0 ? 'inline-block' : 'none';
+        ppRestoreHiddenBtn.textContent = en ? ('Restore (' + state.hidden.size + ')') : ('恢复 (' + state.hidden.size + ')');
 
         var modified = state.items.length !== initialItems.length || state.hidden.size > 0 || state.pinned.size > 0;
         ppResetBtn.style.display = modified ? 'inline-block' : 'none';
-        ppResetBtn.textContent = en ? 'Reset' : '重置演示';
-
+        ppResetBtn.textContent = en ? 'Reset' : '重置';
         applyStatusIconAppearance();
       }
 
@@ -2241,33 +1957,29 @@ cp -R dist/PortPup.app /Applications/ && open /Applications/PortPup.app</pre>
 
         var main = document.createElement('div');
         main.className = 'pp-row-main';
-
         var extraHtml = it.extraPorts > 0 ? '<span class="pp-extra-badge mono">+' + it.extraPorts + '</span>' : '';
-        var iconCls = 'pp-kind-icon pp-icon-' + it.iconKind;
-
         var tagsHtml = '';
         if (state.pinned.has(it.id)) tagsHtml += '<span class="pp-tag tag-pin">PIN</span>';
         if (it.runtime) {
-          var rtCls = it.runtime === 'Node' ? 'tag-node' : (it.runtime === 'Bun' ? 'tag-bun' : 'tag-py');
+          var rtCls = it.runtime === 'Node' ? 'tag-node' : (it.runtime === 'Docker' ? 'tag-docker' : 'tag-bun');
           tagsHtml += '<span class="pp-tag ' + rtCls + '">' + it.runtime + '</span>';
         }
         if (it.framework) tagsHtml += '<span class="pp-tag tag-fw">' + it.framework + '</span>';
         if (it.isNew) tagsHtml += '<span class="pp-tag tag-new">NEW</span>';
-        if (it.isLan && !expanded) tagsHtml += '<span class="pp-tag tag-lan">LAN</span>';
+        if (it.isLan) tagsHtml += '<span class="pp-tag tag-lan">LAN</span>';
+        if (state.showConns && it.conns > 0) tagsHtml += '<span class="pp-tag tag-conn">' + it.conns + (en ? ' conn' : ' 连接') + '</span>';
+
+        var note = state.notes[it.id];
+        var subText = note ? ('📝 ' + note + ' · ' + it.sub) : it.sub;
 
         main.innerHTML =
-          '<div class="pp-port-col">' +
-            '<span class="pp-port-num mono">' + it.port + '</span>' + extraHtml +
-          '</div>' +
-          '<div class="' + iconCls + ' mono">' + it.iconText + '</div>' +
+          '<div class="pp-port-col"><span class="pp-port-num mono">' + it.port + '</span>' + extraHtml + '</div>' +
+          '<div class="pp-kind-icon pp-icon-' + it.iconKind + ' mono">' + it.iconText + '</div>' +
           '<div class="pp-info-col">' +
             '<div class="pp-name-line"><span class="pp-svc-name">' + it.name + '</span>' + tagsHtml + '</div>' +
-            '<div class="pp-sub-line">' + (en ? it.subEn : it.subZh) + '</div>' +
+            '<div class="pp-sub-line' + (note ? ' has-note' : '') + '">' + subText + '</div>' +
           '</div>' +
-          '<div class="pp-meta-col">' +
-            '<span>' + it.ram + ' · ' + it.uptime + '</span>' +
-            '<span>' + (expanded ? '⌄' : '›') + '</span>' +
-          '</div>';
+          '<div class="pp-meta-col"><span>' + it.ramMB + ' MB · ' + it.uptime + '</span><span>' + (expanded ? '⌄' : '›') + '</span></div>';
 
         main.addEventListener('click', function () {
           state.expandedId = expanded ? null : it.id;
@@ -2283,37 +1995,38 @@ cp -R dist/PortPup.app /Applications/ && open /Applications/PortPup.app</pre>
           it.endpoints.forEach(function (ep) {
             var epEl = document.createElement('div');
             epEl.className = 'pp-ep-row';
-            var scopeTxt = ep.lan ? (en ? 'LAN → 192.168.1.42' : '局域网 → 192.168.1.42') : (en ? 'Localhost' : '仅本机');
+            var scopeTxt = ep.lan ? (en ? 'LAN exposed' : '局域网可见') : (en ? 'Local only' : '仅本机');
+            if (state.showConns && ep.conns > 0) scopeTxt += ' · ' + ep.conns + (en ? ' active' : ' 活跃');
 
             var epLeft = document.createElement('div');
             epLeft.className = 'pp-ep-left';
-            epLeft.innerHTML =
-              '<span class="pp-ep-dot ' + (ep.lan ? 'ep-lan' : 'ep-local') + '"></span>' +
-              '<span class="pp-ep-addr mono">' + ep.addr + '</span>' +
-              '<span class="pp-ep-scope">' + scopeTxt + '</span>';
+            epLeft.innerHTML = '<span class="pp-ep-dot ' + (ep.lan ? 'ep-lan' : 'ep-local') + '"></span><span class="pp-ep-addr mono">' + ep.addr + '</span><span class="pp-ep-scope">' + scopeTxt + '</span>';
 
             var epActs = document.createElement('div');
             epActs.className = 'pp-ep-actions';
-
+            if (ep.lan) {
+              var lanBtn = document.createElement('button');
+              lanBtn.type = 'button'; lanBtn.className = 'pp-mini-link lan-link';
+              lanBtn.textContent = en ? 'LAN URL' : '局域网';
+              lanBtn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                if (navigator.clipboard) navigator.clipboard.writeText(ep.url).catch(function () {});
+                showToast((en ? 'Copied ' : '已复制 ') + ep.url);
+              });
+              epActs.appendChild(lanBtn);
+            }
             var openBtn = document.createElement('button');
-            openBtn.className = 'pp-mini-link';
-            openBtn.type = 'button';
+            openBtn.type = 'button'; openBtn.className = 'pp-mini-link';
             openBtn.textContent = en ? 'Open' : '打开';
-            openBtn.addEventListener('click', function (e) {
-              e.stopPropagation();
-              showToast((en ? 'Opened ' : '已模拟在浏览器打开 ') + ep.url);
-            });
-
+            openBtn.addEventListener('click', function (e) { e.stopPropagation(); showToast((en ? 'Opened ' : '已模拟打开 ') + ep.url); });
             var copyBtn = document.createElement('button');
-            copyBtn.className = 'pp-mini-link' + (ep.lan ? ' lan-link' : '');
-            copyBtn.type = 'button';
-            copyBtn.textContent = ep.lan ? (en ? 'Copy LAN' : '复制局域网') : (en ? 'Copy' : '复制');
+            copyBtn.type = 'button'; copyBtn.className = 'pp-mini-link';
+            copyBtn.textContent = en ? 'Copy' : '复制';
             copyBtn.addEventListener('click', function (e) {
               e.stopPropagation();
-              if (navigator.clipboard) navigator.clipboard.writeText(ep.url).catch(function () {});
-              showToast((en ? 'Copied ' : '已复制 ') + ep.url);
+              if (navigator.clipboard) navigator.clipboard.writeText('http://127.0.0.1:' + it.port).catch(function () {});
+              showToast((en ? 'Copied ' : '已复制 ') + 'http://127.0.0.1:' + it.port);
             });
-
             epActs.appendChild(openBtn);
             epActs.appendChild(copyBtn);
             epEl.appendChild(epLeft);
@@ -2323,150 +2036,104 @@ cp -R dist/PortPup.app /Applications/ && open /Applications/PortPup.app</pre>
 
           var kv = document.createElement('div');
           kv.className = 'pp-kv-grid';
-          kv.innerHTML =
-            '<div class="pp-k">' + (en ? 'Folder' : '工作目录') + '</div><div class="pp-v mono">' + it.cwd + '</div>' +
-            '<div class="pp-k">' + (en ? 'Cmd' : '启动命令') + '</div><div class="pp-v mono">' + it.cmd + '</div>' +
-            '<div class="pp-k">' + (en ? 'Tree' : '进程链') + '</div><div class="pp-v mono">' + it.tree + '</div>' +
-            '<div class="pp-k">' + (en ? 'Status' : '状态') + '</div><div class="pp-v">PID ' + it.pid + ' · ' + it.ram + ' · ' + it.uptime + '</div>';
+          var kvHtml = '';
+          if (it.docker) kvHtml += '<div class="pp-k">Docker</div><div class="pp-v">' + it.docker + '</div>';
+          kvHtml += '<div class="pp-k">' + (en ? 'Dir' : '工作目录') + '</div><div class="pp-v mono">' + it.cwd + '</div>';
+          kvHtml += '<div class="pp-k">' + (en ? 'Cmd' : '启动命令') + '</div><div class="pp-v mono">' + it.cmd + '</div>';
+          kvHtml += '<div class="pp-k">' + (en ? 'Tree' : '进程链') + '</div><div class="pp-v mono">' + it.tree + '</div>';
+          kvHtml += '<div class="pp-k">' + (en ? 'Status' : '状态') + '</div><div class="pp-v" style="display:flex;justify-content:space-between;"><span>PID ' + it.pid + ' · ' + it.ramMB + ' MB · ' + it.uptime + '</span><button type="button" class="pp-mini-link note-link" data-note-id="' + it.id + '">' + (note ? (en ? '✎ Edit Note' : '✎ 改备注') : (en ? '✎ Note...' : '✎ 备注...')) + '</button></div>';
+          kv.innerHTML = kvHtml;
           detail.appendChild(kv);
+
+          var noteBtn = kv.querySelector('[data-note-id]');
+          if (noteBtn) {
+            noteBtn.addEventListener('click', function (e) {
+              e.stopPropagation();
+              var next = window.prompt(en ? ('Note for ' + it.name + ' (leave blank to clear):') : ('为 ' + it.name + ' 添加备注（留空清除）：'), state.notes[it.id] || '');
+              if (next !== null) {
+                if (next.trim()) state.notes[it.id] = next.trim(); else delete state.notes[it.id];
+                renderSim();
+                showToast(next.trim() ? (en ? 'Note saved' : '备注已保存') : (en ? 'Note cleared' : '已清除备注'));
+              }
+            });
+          }
 
           var actBar = document.createElement('div');
           actBar.className = 'pp-act-bar';
-
           function addAct(label, cls, onClick) {
             var b = document.createElement('button');
             b.type = 'button';
             b.className = 'pp-act-btn' + (cls ? ' ' + cls : '');
             b.textContent = label;
-            b.addEventListener('click', function (e) {
-              e.stopPropagation();
-              onClick();
-            });
+            b.addEventListener('click', function (e) { e.stopPropagation(); onClick(); });
             actBar.appendChild(b);
           }
 
-          addAct(en ? 'Copy Cmd' : '复制命令', '', function () {
-            if (navigator.clipboard) navigator.clipboard.writeText(it.cmd).catch(function () {});
-            showToast(en ? 'Launch command copied' : '已复制启动命令');
-          });
-
-          addAct(en ? 'Finder' : '目录', '', function () {
-            showToast((en ? 'Revealed ' : '已在 Finder 定位 ') + it.cwd);
-          });
-
-          addAct(en ? 'Terminal' : '终端', '', function () {
-            showToast((en ? 'Opened Ghostty in ' : '已在终端打开 ') + it.cwd);
-          });
-
+          addAct(en ? 'Cmd' : '复制命令', '', function () { showToast(en ? 'Command copied' : '已复制启动命令'); });
+          addAct('Finder', '', function () { showToast((en ? 'Revealed ' : '已在 Finder 定位 ') + it.cwd); });
+          addAct(en ? 'Term' : '终端', '', function () { showToast((en ? 'Opened Ghostty in ' : '已在终端打开 ') + it.cwd); });
           var isPinned = state.pinned.has(it.id);
-          addAct(isPinned ? (en ? 'Unpin' : '取消置顶') : (en ? 'Pin' : '置顶'), isPinned ? 'pin-on' : '', function () {
-            if (isPinned) state.pinned.delete(it.id);
-            else state.pinned.add(it.id);
-            showToast(isPinned ? (en ? 'Unpinned' : '已取消置顶') : (en ? 'Pinned to top' : '已置顶 ' + it.name));
+          addAct(isPinned ? (en ? 'Pinned' : '已置顶') : (en ? 'Pin' : '置顶'), isPinned ? 'pin-on' : '', function () {
+            if (isPinned) state.pinned.delete(it.id); else state.pinned.add(it.id);
             renderSim();
           });
+          addAct(en ? 'Hide' : '隐藏', '', function () { state.hidden.add(it.id); state.expandedId = null; renderSim(); });
 
-          addAct(en ? 'Hide' : '隐藏', '', function () {
-            state.hidden.add(it.id);
-            if (state.expandedId === it.id) state.expandedId = null;
-            showToast((en ? 'Hidden ' : '已隐藏 ') + it.name);
-            renderSim();
-          });
-
+          var spacer = document.createElement('span'); spacer.style.flex = '1'; actBar.appendChild(spacer);
           addAct(en ? '■ Stop' : '■ 停止', '', function () {
             state.items = state.items.filter(function (x) { return x.id !== it.id; });
             state.expandedId = null;
-            showToast('SIGTERM → ' + it.name + ' (PID ' + it.pid + ')');
+            showToast('SIGTERM → ' + it.name);
             renderSim();
           });
-
           var armed = state.armedKillId === it.id;
-          addAct(armed ? (en ? 'Confirm Kill?' : '确认强杀?') : (en ? '⊗ Kill' : '⊗ 强杀'), armed ? 'danger-armed' : '', function () {
+          addAct(armed ? (en ? 'Sure?' : '确认?') : (en ? '⊗ Kill' : '⊗ 强杀'), armed ? 'danger-armed' : '', function () {
             if (!armed) {
               state.armedKillId = it.id;
               clearTimeout(state.armedTimer);
-              state.armedTimer = setTimeout(function () {
-                state.armedKillId = null;
-                renderSim();
-              }, 2600);
-              showToast(en ? 'Click again to confirm SIGKILL' : '再次点击确认发送 SIGKILL 强杀');
+              state.armedTimer = setTimeout(function () { state.armedKillId = null; renderSim(); }, 2500);
               renderSim();
             } else {
-              clearTimeout(state.armedTimer);
               state.armedKillId = null;
               state.items = state.items.filter(function (x) { return x.id !== it.id; });
               state.expandedId = null;
-              showToast('SIGKILL → ' + it.name + ' (PID ' + it.pid + ')');
+              showToast('SIGKILL → ' + it.name);
               renderSim();
             }
           });
-
           detail.appendChild(actBar);
 
           if (state.simulateTunnels) {
             var tStrip = document.createElement('div');
             tStrip.className = 'pp-tunnel-strip';
-            tStrip.innerHTML =
-              '<div class="pp-tunnel-label">' +
-                '<span style="color:#5eead4;">⇄</span>' +
-                '<span>' + (en ? 'Detected tailcat · cloudflared' : '已检测到 tailcat · cloudflared') + '</span>' +
-              '</div>';
-
+            tStrip.innerHTML = '<div class="pp-tunnel-label"><span style="color:#5eead4;">⇄</span><span>' + (en ? 'Detected tailcat · cloudflared' : '已检测到 tailcat · cloudflared') + '</span></div>';
             var tBtn = document.createElement('button');
-            tBtn.type = 'button';
-            tBtn.className = 'pp-tunnel-btn';
+            tBtn.type = 'button'; tBtn.className = 'pp-tunnel-btn';
             tBtn.textContent = en ? 'Tunnel ▾' : '内网穿透 ▾';
 
             var tMenu = document.createElement('div');
             tMenu.className = 'pp-tunnel-menu' + (state.openTunnelId === it.id ? ' open' : '');
-            tMenu.innerHTML = '<div class="pp-tunnel-menu-hdr">' + (en ? ('Share :' + it.port + ' (zero bundled binary)') : ('分享端口 :' + it.port + '（调用本机工具）')) + '</div>';
-
-            var tunnelActions = [
-              {
-                title: (en ? '▶ Run: tailcat serve ' : '▶ 终端启动: tailcat serve ') + it.port,
-                sub: en ? 'Accountless P2P WireGuard tunnel' : '免账号点对点 WireGuard 隧道',
-                cmd: 'tailcat serve ' + it.port,
-                mode: 'run'
-              },
-              {
-                title: (en ? '▶ Run: cloudflared tunnel :' : '▶ 终端启动: cloudflared 预览 :') + it.port,
-                sub: en ? 'Instant public HTTPS URL' : '生成免安装浏览器公网 HTTPS 链接',
-                cmd: 'cloudflared tunnel --url http://127.0.0.1:' + it.port,
-                mode: 'run'
-              },
-              {
-                title: (en ? '⎘ Copy: tailcat serve ' : '⎘ 复制命令: tailcat serve ') + it.port,
-                sub: en ? 'Copy to clipboard only' : '仅复制命令到剪贴板',
-                cmd: 'tailcat serve ' + it.port,
-                mode: 'copy'
-              }
-            ];
-
-            tunnelActions.forEach(function (ta) {
+            tMenu.innerHTML = '<div class="pp-tunnel-menu-hdr">' + (en ? ('Tunnel :' + it.port + ' (local CLI)') : ('穿透分享端口 :' + it.port + '（调用本机工具）')) + '</div>';
+            [
+              { title: (en ? '▶ Run: tailcat serve ' : '▶ 终端启动: tailcat serve ') + it.port, sub: en ? 'Accountless P2P WireGuard tunnel' : '免账号点对点 WireGuard 隧道', cmd: 'tailcat serve ' + it.port },
+              { title: (en ? '▶ Run: cloudflared :' : '▶ 终端启动: cloudflared 预览 :') + it.port, sub: en ? 'Instant public HTTPS preview' : '生成浏览器公网 HTTPS 预览', cmd: 'cloudflared tunnel --url http://127.0.0.1:' + it.port }
+            ].forEach(function (ta) {
               var mi = document.createElement('button');
-              mi.type = 'button';
-              mi.className = 'pp-tunnel-item';
+              mi.type = 'button'; mi.className = 'pp-tunnel-item';
               mi.innerHTML = '<span>' + ta.title + '</span><span class="pp-tunnel-sub">' + ta.sub + '</span>';
               mi.addEventListener('click', function (e) {
                 e.stopPropagation();
                 state.openTunnelId = null;
-                if (navigator.clipboard) navigator.clipboard.writeText(ta.cmd).catch(function () {});
-                showToast(
-                  ta.mode === 'run'
-                    ? (en ? 'Launched in Terminal: ' + ta.cmd : '已在终端启动 ' + ta.cmd + '（命令已复制）')
-                    : (en ? 'Copied: ' + ta.cmd : '已复制 ' + ta.cmd)
-                );
+                showToast((en ? 'Started in Terminal: ' : '已在终端启动 ') + ta.cmd);
                 renderSim();
               });
               tMenu.appendChild(mi);
             });
-
             tBtn.addEventListener('click', function (e) {
               e.stopPropagation();
               state.openTunnelId = state.openTunnelId === it.id ? null : it.id;
               renderSim();
             });
-
             tStrip.appendChild(tBtn);
             tStrip.appendChild(tMenu);
             detail.appendChild(tStrip);
@@ -2474,112 +2141,65 @@ cp -R dist/PortPup.app /Applications/ && open /Applications/PortPup.app</pre>
 
           row.appendChild(detail);
         }
-
         return row;
       }
 
-      /* Wire Simulator Controls */
-      statusBarBtn.addEventListener('click', function () {
+      statusBarBtn.addEventListener('click', function (e) {
         triggerWatchdogAnim();
+        if (e.altKey) {
+          setPopoverOpen(true);
+          state.sortMode = 'newest';
+          state.expandedId = 'pg-dev';
+          renderSim();
+          showToast(isEn() ? '⌥ Focused: pg-dev' : '⌥ 快捷聚焦: pg-dev');
+          return;
+        }
         setPopoverOpen(!state.popoverOpen);
       });
 
-      reopenBtn.addEventListener('click', function () {
-        triggerWatchdogAnim();
-        setPopoverOpen(true);
+      reopenBtn.addEventListener('click', function () { triggerWatchdogAnim(); setPopoverOpen(true); });
+      ppCloseBtn.addEventListener('click', function () { setPopoverOpen(false); });
+      ppPinHudBtn.addEventListener('click', function () {
+        state.hudPinned = !state.hudPinned;
+        ppPinHudBtn.classList.toggle('on', state.hudPinned);
+        showToast(state.hudPinned ? (isEn() ? 'HUD pinned on top' : '已固定悬浮窗置顶') : (isEn() ? 'Auto-hide restored' : '已恢复自动收起'));
       });
 
-      ppCloseBtn.addEventListener('click', function () {
-        setPopoverOpen(false);
+      document.getElementById('telNetworkCard').addEventListener('click', function () {
+        if (navigator.clipboard) navigator.clipboard.writeText('192.168.5.111').catch(function () {});
+        showToast(isEn() ? 'Copied local IP 192.168.5.111' : '已复制本机 IP 192.168.5.111');
       });
 
       ppRefreshBtn.addEventListener('click', function () {
-        ppRefreshBtn.classList.remove('spinning');
-        void ppRefreshBtn.offsetWidth;
-        ppRefreshBtn.classList.add('spinning');
         state.lastUpdate = formatNow();
         renderSim();
-        showToast(isEn() ? 'Scanned via libproc in 1.2ms' : '已通过 libproc 完成即时扫描 (1.2ms)');
+        showToast(isEn() ? 'Scanned via libproc in 1.1ms' : '已刷新端口列表 (libproc 1.1ms)');
       });
 
-      ppSearchInput.addEventListener('input', function () {
-        state.query = ppSearchInput.value;
-        renderSim();
-      });
+      ppSearchInput.addEventListener('input', function () { state.query = ppSearchInput.value; renderSim(); });
+      ppClearSearch.addEventListener('click', function () { state.query = ''; ppSearchInput.value = ''; ppSearchInput.focus(); renderSim(); });
+      ppRestoreHiddenBtn.addEventListener('click', function () { state.hidden.clear(); renderSim(); });
+      ppResetBtn.addEventListener('click', function () { resetDemo(); showToast(isEn() ? 'Demo restored' : '已重置演示数据'); });
 
-      ppClearSearch.addEventListener('click', function () {
-        state.query = '';
-        ppSearchInput.value = '';
-        ppSearchInput.focus();
-        renderSim();
-      });
-
-      ppRestoreHiddenBtn.addEventListener('click', function () {
-        state.hidden.clear();
-        renderSim();
-      });
-
-      ppResetBtn.addEventListener('click', function () {
-        resetDemo();
-        showToast(isEn() ? 'Demo services restored' : '已重置演示服务');
-      });
-
-      ppGearBtn.addEventListener('click', function (e) {
-        e.stopPropagation();
-        ppGearMenu.classList.toggle('open');
-      });
-
-      document.getElementById('optColorIcon').addEventListener('click', function (e) {
-        e.stopPropagation();
-        state.colorfulIcon = !state.colorfulIcon;
-        triggerWatchdogAnim();
-        applyStatusIconAppearance();
-      });
-
-      document.getElementById('optCountBadge').addEventListener('click', function (e) {
-        e.stopPropagation();
-        state.showCount = !state.showCount;
-        applyStatusIconAppearance();
-      });
-
-      document.getElementById('optTunnelSim').addEventListener('click', function (e) {
-        e.stopPropagation();
-        state.simulateTunnels = !state.simulateTunnels;
-        state.openTunnelId = null;
-        renderSim();
-        showToast(
-          state.simulateTunnels
-            ? (isEn() ? 'Simulated tailcat & cloudflared installed' : '已开启本机隧道工具模拟')
-            : (isEn() ? 'Hidden (no local tunnel CLIs)' : '未安装任何工具时界面保持零干扰')
-        );
-      });
-
-      document.getElementById('optMenuReset').addEventListener('click', function (e) {
-        e.stopPropagation();
-        ppGearMenu.classList.remove('open');
-        resetDemo();
-      });
+      ppGearBtn.addEventListener('click', function (e) { e.stopPropagation(); ppGearMenu.classList.toggle('open'); });
+      document.getElementById('optColorIcon').addEventListener('click', function (e) { e.stopPropagation(); state.colorfulIcon = !state.colorfulIcon; triggerWatchdogAnim(); applyStatusIconAppearance(); });
+      document.getElementById('optCountBadge').addEventListener('click', function (e) { e.stopPropagation(); state.showCount = !state.showCount; applyStatusIconAppearance(); });
+      document.getElementById('optConnsSim').addEventListener('click', function (e) { e.stopPropagation(); state.showConns = !state.showConns; renderSim(); });
+      document.getElementById('optTunnelSim').addEventListener('click', function (e) { e.stopPropagation(); state.simulateTunnels = !state.simulateTunnels; state.openTunnelId = null; renderSim(); });
+      document.getElementById('optMenuReset').addEventListener('click', function (e) { e.stopPropagation(); ppGearMenu.classList.remove('open'); resetDemo(); });
 
       document.addEventListener('click', function (e) {
-        if (!ppGearMenu.contains(e.target) && e.target !== ppGearBtn) {
-          ppGearMenu.classList.remove('open');
-        }
-        if (state.openTunnelId !== null) {
-          state.openTunnelId = null;
-          renderSim();
-        }
+        if (!ppGearMenu.contains(e.target) && e.target !== ppGearBtn) ppGearMenu.classList.remove('open');
+        if (state.openTunnelId !== null) { state.openTunnelId = null; renderSim(); }
       });
 
-      /* Stage Tabs (Interactive vs Real Screenshots) */
       var interactiveStage = document.getElementById('interactiveStage');
       var screenshotsPanel = document.getElementById('screenshotsPanel');
       var stageHint = document.getElementById('stageHint');
       document.querySelectorAll('[data-stage-tab]').forEach(function (tabBtn) {
         tabBtn.addEventListener('click', function () {
           var mode = tabBtn.getAttribute('data-stage-tab');
-          document.querySelectorAll('[data-stage-tab]').forEach(function (b) {
-            b.classList.toggle('active', b === tabBtn);
-          });
+          document.querySelectorAll('[data-stage-tab]').forEach(function (b) { b.classList.toggle('active', b === tabBtn); });
           var isInteractive = mode === 'interactive';
           interactiveStage.style.display = isInteractive ? 'flex' : 'none';
           screenshotsPanel.classList.toggle('show', !isInteractive);
@@ -2587,32 +2207,23 @@ cp -R dist/PortPup.app /Applications/ && open /Applications/PortPup.app</pre>
         });
       });
 
-      /* Screenshot Lightbox */
       var lightbox = document.getElementById('lightbox');
       var lightboxImg = document.getElementById('lightboxImg');
       document.querySelectorAll('[data-zoom]').forEach(function (card) {
-        card.addEventListener('click', function () {
-          lightboxImg.src = card.getAttribute('data-zoom');
-          lightbox.classList.add('open');
-        });
+        card.addEventListener('click', function () { lightboxImg.src = card.getAttribute('data-zoom'); lightbox.classList.add('open'); });
       });
-      lightbox.addEventListener('click', function () {
-        lightbox.classList.remove('open');
-      });
+      lightbox.addEventListener('click', function () { lightbox.classList.remove('open'); });
 
-      /* Clock update inside simulated macOS menubar */
       function updateClock() {
         var d = new Date();
-        document.getElementById('mbClock').textContent =
-          String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+        document.getElementById('mbClock').textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
       }
       updateClock();
       setInterval(updateClock, 30000);
 
-      /* Initialize items before first setLang/renderSim */
       state.items = cloneInitial();
+      window.__ppRender = renderSim;
 
-      /* Language & Theme */
       function setLang(lang) {
         var en = lang === 'en';
         html.classList.toggle('en', en);
@@ -2624,20 +2235,13 @@ cp -R dist/PortPup.app /Applications/ && open /Applications/PortPup.app</pre>
 
       try {
         var savedLang = localStorage.getItem('pp-lang');
-        if (savedLang === 'en' || savedLang === 'zh') {
-          setLang(savedLang);
-        } else {
-          var sysZh = (navigator.language || '').toLowerCase().indexOf('zh') === 0;
-          setLang(sysZh ? 'zh' : 'en');
-        }
+        if (savedLang === 'en' || savedLang === 'zh') setLang(savedLang);
+        else setLang((navigator.language || '').toLowerCase().indexOf('zh') === 0 ? 'zh' : 'en');
       } catch (e) {
         renderSim();
       }
 
-      langBtn.addEventListener('click', function () {
-        setLang(isEn() ? 'zh' : 'en');
-      });
-
+      langBtn.addEventListener('click', function () { setLang(isEn() ? 'zh' : 'en'); });
       themeBtn.addEventListener('click', function () {
         var nextDark = !html.classList.contains('dark');
         html.classList.toggle('dark', nextDark);

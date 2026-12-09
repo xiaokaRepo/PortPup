@@ -1,13 +1,17 @@
 import AppKit
 import Foundation
 
-final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, PopoverViewControllerDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, PopoverViewControllerDelegate {
     static let showMenuBarCountKey = "PortPup.showMenuBarCount"
 
     private var statusItem: NSStatusItem!
-    private var popover: NSPopover?
+    private var panel: FloatingGlassPanel?
     private var eventMonitor: Any?
+    private var localKeyMonitor: Any?
     private var lastDevCount: Int = 0
+    private var lastTotalPorts: Int = 0
+    private var lastTotalBytes: UInt64 = 0
+    private var isPanelPinned: Bool = false
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
@@ -27,7 +31,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, Pop
     }
 
     @objc private func handleStatusBarClick(_ sender: NSStatusBarButton) {
-        // Trigger cute dog-with-bone micro-wiggle on every click!
+        // Trigger Watchdog spring animation on every click!
         PuppyIconRenderer.shared.triggerClickAnimation(on: sender)
 
         if let event = NSApp.currentEvent, event.type == .rightMouseUp {
@@ -35,48 +39,105 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, Pop
             return
         }
 
-        if let popover, popover.isShown {
-            closePopover()
+        let optionFocus = PortPupSettings.shared.enableOptionClickFocus
+            && NSEvent.modifierFlags.contains(.option)
+
+        if let panel, panel.isVisible {
+            if optionFocus, let vc = panel.contentViewController as? PopoverViewController {
+                vc.triggerOptionFocus()
+            } else {
+                closePanel()
+            }
         } else {
-            openPopover(relativeTo: sender)
+            openPanel(relativeTo: sender, optionFocus: optionFocus)
         }
     }
 
-    private func openPopover(relativeTo button: NSStatusBarButton) {
-        // Create Popover & ViewController lazily so idle memory stays ultra-low (~15 MB)!
-        let pop = NSPopover()
-        pop.behavior = .transient
-        pop.animates = true
-        pop.contentSize = NSSize(width: 424, height: 536)
-        pop.delegate = self
+    private func openPanel(relativeTo button: NSStatusBarButton, optionFocus: Bool = false) {
+        isPanelPinned = false
 
+        let size = NSSize(width: GlassTheme.panelWidth, height: GlassTheme.panelHeight)
+        let targetOrigin = computePanelOrigin(relativeTo: button, size: size)
+        let startOrigin = NSPoint(x: targetOrigin.x, y: targetOrigin.y + 8)
+
+        let hudPanel = FloatingGlassPanel(contentRect: NSRect(origin: startOrigin, size: size))
         let vc = PopoverViewController()
         vc.delegate = self
-        pop.contentViewController = vc
-        popover = pop
+        if optionFocus {
+            vc.requestOptionFocusOnNextScan()
+        }
+        hudPanel.contentViewController = vc
+        hudPanel.alphaValue = 0.0
+        panel = hudPanel
 
         NSApp.activate(ignoringOtherApps: true)
-        pop.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
+        hudPanel.makeKeyAndOrderFront(nil)
+
+        NSAnimationContext.runAnimationGroup { ctx in
+            ctx.duration = 0.16
+            ctx.timingFunction = CAMediaTimingFunction(name: .easeOut)
+            hudPanel.animator().alphaValue = 1.0
+            hudPanel.animator().setFrame(NSRect(origin: targetOrigin, size: size), display: true)
+        }
+
         startGlobalClickMonitor()
     }
 
-    private func closePopover() {
-        popover?.performClose(nil)
+    private func computePanelOrigin(relativeTo button: NSStatusBarButton, size: NSSize) -> NSPoint {
+        guard let buttonWindow = button.window else {
+            let screen = NSScreen.main ?? NSScreen.screens.first
+            let vf = screen?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1280, height: 800)
+            return NSPoint(x: vf.maxX - size.width - 16, y: vf.maxY - size.height - 10)
+        }
+
+        let buttonFrameOnScreen = buttonWindow.convertToScreen(button.convert(button.bounds, to: nil))
+        let screen = buttonWindow.screen ?? NSScreen.main ?? NSScreen.screens.first
+        let visibleFrame = screen?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1440, height: 900)
+
+        var x = buttonFrameOnScreen.midX - size.width * 0.5
+        let margin: CGFloat = 10
+        if x + size.width > visibleFrame.maxX - margin {
+            x = visibleFrame.maxX - size.width - margin
+        }
+        if x < visibleFrame.minX + margin {
+            x = visibleFrame.minX + margin
+        }
+
+        let y = min(buttonFrameOnScreen.minY - size.height - 8, visibleFrame.maxY - size.height - 6)
+        return NSPoint(x: round(x), y: round(y))
     }
 
-    func popoverDidClose(_ notification: Notification) {
+    private func closePanel() {
         stopGlobalClickMonitor()
-        // Release ViewController & all row views immediately on close to keep idle RAM tiny!
-        popover?.contentViewController = nil
-        popover = nil
+        guard let currentPanel = panel else { return }
+        panel = nil
+        isPanelPinned = false
+
+        NSAnimationContext.runAnimationGroup({ ctx in
+            ctx.duration = 0.12
+            ctx.timingFunction = CAMediaTimingFunction(name: .easeIn)
+            currentPanel.animator().alphaValue = 0.0
+        }, completionHandler: {
+            currentPanel.orderOut(nil)
+            // Release ViewController & all row views immediately on close to keep idle RAM tiny & CPU 0%!
+            currentPanel.contentViewController = nil
+            currentPanel.close()
+        })
     }
+
+    // MARK: - PopoverViewControllerDelegate
 
     func popoverDidRequestQuit() {
         NSApp.terminate(nil)
     }
 
     func popoverDidRequestClose() {
-        closePopover()
+        closePanel()
+    }
+
+    func popoverDidTogglePinWindow(_ pinned: Bool) {
+        isPanelPinned = pinned
+        panel?.level = pinned ? .floating : .popUpMenu
     }
 
     func popoverDidChangeStatusIconStyle() {
@@ -84,17 +145,34 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, Pop
         statusItem.button?.toolTip = L10n.tooltipApp
     }
 
-    func popoverDidUpdatePortCount(_ count: Int) {
-        lastDevCount = count
+    func popoverDidUpdateMetrics(devCount: Int, totalPorts: Int, totalBytes: UInt64) {
+        lastDevCount = devCount
+        lastTotalPorts = totalPorts
+        lastTotalBytes = totalBytes
         refreshMenuBarTitle()
     }
 
     private func refreshMenuBarTitle() {
         guard let button = statusItem.button else { return }
-        if UserDefaults.standard.bool(forKey: Self.showMenuBarCountKey) && lastDevCount > 0 {
+        let mode = PortPupSettings.shared.menuBarBadgeMode
+        let labelText: String? = {
+            switch mode {
+            case .iconOnly:
+                return nil
+            case .devCount:
+                return lastDevCount > 0 ? " \(lastDevCount)" : nil
+            case .portsAndMemory:
+                guard lastTotalPorts > 0 else { return nil }
+                let mb = Double(lastTotalBytes) / (1024.0 * 1024.0)
+                let ramStr = mb >= 1024.0 ? String(format: "%.1fG", mb / 1024.0) : String(format: "%.0fM", mb)
+                return " \(lastTotalPorts) · \(ramStr)"
+            }
+        }()
+
+        if let labelText {
             button.imagePosition = .imageLeading
             button.attributedTitle = NSAttributedString(
-                string: " \(lastDevCount)",
+                string: labelText,
                 attributes: [
                     .font: NSFont.monospacedDigitSystemFont(ofSize: 11, weight: .medium)
                 ]
@@ -130,7 +208,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, Pop
 
     @objc private func handleMenuOpen() {
         if let button = statusItem.button {
-            openPopover(relativeTo: button)
+            openPanel(relativeTo: button)
         }
     }
 
@@ -145,9 +223,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, Pop
     private func startGlobalClickMonitor() {
         stopGlobalClickMonitor()
         eventMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
-            if self?.popover?.isShown == true {
-                self?.closePopover()
-            }
+            guard let self, !self.isPanelPinned, self.panel?.isVisible == true else { return }
+            self.closePanel()
         }
     }
 
@@ -155,6 +232,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, Pop
         if let monitor = eventMonitor {
             NSEvent.removeMonitor(monitor)
             eventMonitor = nil
+        }
+        if let monitor = localKeyMonitor {
+            NSEvent.removeMonitor(monitor)
+            localKeyMonitor = nil
         }
     }
 }

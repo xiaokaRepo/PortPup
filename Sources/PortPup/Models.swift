@@ -73,6 +73,7 @@ struct RawListeningProcess {
     let startTime: Date?
     let residentMemoryBytes: UInt64
     let endpoints: [ListeningEndpoint]
+    let activeConnectionsByPort: [UInt16: Int]
     let parentChain: [ParentProcessInfo]
 }
 
@@ -98,6 +99,8 @@ struct ResolvedProcessItem: Identifiable {
     let startTime: Date?
     let residentMemoryBytes: UInt64
     let endpoints: [ListeningEndpoint]
+    let activeConnectionsByPort: [UInt16: Int]
+    let dockerBindings: [DockerPortBinding]
     let iconPath: String?
     let isSystemProtected: Bool
 
@@ -120,6 +123,10 @@ struct ResolvedProcessItem: Identifiable {
 
     var hasLANExposure: Bool {
         endpoints.contains(where: { $0.isLANExposed })
+    }
+
+    var totalActiveConnections: Int {
+        activeConnectionsByPort.values.reduce(0, +)
     }
 
     var uniquePorts: [UInt16] {
@@ -158,7 +165,10 @@ struct ResolvedProcessItem: Identifiable {
     }
 
     func matches(query: String) -> Bool {
-        let q = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        var q = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        if q.hasPrefix(":") && q.count > 1 {
+            q = String(q.dropFirst())
+        }
         if q.isEmpty { return true }
         if String(pid).contains(q) { return true }
         if endpoints.contains(where: { String($0.port).contains(q) || $0.address.lowercased().contains(q) }) {
@@ -174,6 +184,8 @@ struct ResolvedProcessItem: Identifiable {
         if let packageName, packageName.lowercased().contains(q) { return true }
         if let scriptPath, scriptPath.lowercased().contains(q) { return true }
         if parentChain.contains(where: { $0.name.lowercased().contains(q) }) { return true }
+        if dockerBindings.contains(where: { $0.containerName.lowercased().contains(q) || $0.image.lowercased().contains(q) }) { return true }
+        if let note = PortPupSettings.shared.note(for: pinSignature), note.lowercased().contains(q) { return true }
         return false
     }
 }

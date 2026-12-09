@@ -13,47 +13,56 @@ final class LibProcScanner {
         var results: [RawListeningProcess] = []
         results.reserveCapacity(32)
 
+        // Reuse a single FD scratch buffer across all PIDs to avoid thousands of short-lived heap allocations.
+        var fdScratch: [proc_fdinfo] = []
+        fdScratch.reserveCapacity(128)
+
         for pid in pids where pid > 0 {
-            let endpoints = listeningTCPEndpoints(for: pid)
-            guard !endpoints.isEmpty else { continue }
+            autoreleasepool {
+                let (endpoints, establishedByPort) = listeningTCPEndpoints(for: pid, scratch: &fdScratch)
+                guard !endpoints.isEmpty else { return }
 
-            var bsdInfo = proc_bsdinfo()
-            let bsdSize = MemoryLayout<proc_bsdinfo>.stride
-            let bsdRet = proc_pidinfo(pid, PROC_PIDTBSDINFO, 0, &bsdInfo, Int32(bsdSize))
-            guard bsdRet == bsdSize else { continue }
+                var bsdInfo = proc_bsdinfo()
+                let bsdSize = MemoryLayout<proc_bsdinfo>.stride
+                let bsdRet = proc_pidinfo(pid, PROC_PIDTBSDINFO, 0, &bsdInfo, Int32(bsdSize))
+                guard bsdRet == bsdSize else { return }
 
-            let commName = extractCString(from: bsdInfo.pbi_name)
-            let fallbackComm = extractCString(from: bsdInfo.pbi_comm)
-            let execPath = executablePath(for: pid)
-            let execBase = execPath.isEmpty ? "" : URL(fileURLWithPath: execPath).lastPathComponent
-            let processName = !commName.isEmpty ? commName : (!fallbackComm.isEmpty ? fallbackComm : execBase)
+                let commName = extractCString(from: bsdInfo.pbi_name)
+                let fallbackComm = extractCString(from: bsdInfo.pbi_comm)
+                let execPath = executablePath(for: pid)
+                let execBase = execPath.isEmpty ? "" : (execPath as NSString).lastPathComponent
+                let processName = !commName.isEmpty ? commName : (!fallbackComm.isEmpty ? fallbackComm : execBase)
 
-            let cwd = currentDirectory(for: pid)
-            let args = commandArguments(for: pid)
-            let rss = residentMemory(for: pid)
-            let startDate: Date? = bsdInfo.pbi_start_tvsec > 0
-                ? Date(timeIntervalSince1970: TimeInterval(bsdInfo.pbi_start_tvsec))
-                : nil
+                let cwd = currentDirectory(for: pid)
+                let args = commandArguments(for: pid)
+                let rss = residentMemory(for: pid)
+                let startDate: Date? = bsdInfo.pbi_start_tvsec > 0
+                    ? Date(timeIntervalSince1970: TimeInterval(bsdInfo.pbi_start_tvsec))
+                    : nil
 
-            let parentChain = buildParentChain(startingAt: pid_t(bsdInfo.pbi_ppid))
+                let parentChain = buildParentChain(startingAt: pid_t(bsdInfo.pbi_ppid))
+                let sortedEndpoints = deduplicateAndSort(endpoints)
 
-            let sortedEndpoints = deduplicateAndSort(endpoints)
+                let listeningPorts = Set(sortedEndpoints.map { $0.port })
+                let filteredEstablished = establishedByPort.filter { listeningPorts.contains($0.key) }
 
-            results.append(
-                RawListeningProcess(
-                    pid: pid,
-                    ppid: pid_t(bsdInfo.pbi_ppid),
-                    uid: bsdInfo.pbi_uid,
-                    processName: processName,
-                    executablePath: execPath,
-                    currentDirectory: cwd,
-                    arguments: args,
-                    startTime: startDate,
-                    residentMemoryBytes: rss,
-                    endpoints: sortedEndpoints,
-                    parentChain: parentChain
+                results.append(
+                    RawListeningProcess(
+                        pid: pid,
+                        ppid: pid_t(bsdInfo.pbi_ppid),
+                        uid: bsdInfo.pbi_uid,
+                        processName: processName,
+                        executablePath: execPath,
+                        currentDirectory: cwd,
+                        arguments: args,
+                        startTime: startDate,
+                        residentMemoryBytes: rss,
+                        endpoints: sortedEndpoints,
+                        activeConnectionsByPort: filteredEstablished,
+                        parentChain: parentChain
+                    )
                 )
-            )
+            }
         }
 
         return results
@@ -111,35 +120,45 @@ final class LibProcScanner {
     // MARK: - libproc helpers
 
     private func listAllPIDs() -> [pid_t] {
-        let initialBytes = proc_listallpids(nil, 0)
-        guard initialBytes > 0 else { return [] }
-        let count = Int(initialBytes) + 64
-        var pids = [pid_t](repeating: 0, count: count)
+        // IMPORTANT: proc_listpids returns BYTES (unlike proc_listallpids which returns PID count!).
+        let pidStride = MemoryLayout<pid_t>.stride
+        let estimatedBytes = proc_listpids(UInt32(PROC_ALL_PIDS), 0, nil, 0)
+        guard estimatedBytes > 0 else { return [] }
+
+        // Add generous slack so processes spawned right between size check and fetch are never truncated.
+        let capacity = (Int(estimatedBytes) / pidStride) + 256
+        var pids = [pid_t](repeating: 0, count: capacity)
         let bytesFilled = pids.withUnsafeMutableBytes { buf -> Int32 in
-            proc_listallpids(buf.baseAddress, Int32(buf.count))
+            proc_listpids(UInt32(PROC_ALL_PIDS), 0, buf.baseAddress, Int32(buf.count))
         }
         guard bytesFilled > 0 else { return [] }
-        let actualCount = min(count, Int(bytesFilled) / MemoryLayout<pid_t>.stride)
+
+        let actualCount = min(capacity, Int(bytesFilled) / pidStride)
         return Array(pids.prefix(actualCount))
     }
 
-    private func listeningTCPEndpoints(for pid: pid_t) -> [ListeningEndpoint] {
+    private func listeningTCPEndpoints(for pid: pid_t, scratch: inout [proc_fdinfo]) -> ([ListeningEndpoint], [UInt16: Int]) {
         let bufferSize = proc_pidinfo(pid, PROC_PIDLISTFDS, 0, nil, 0)
-        guard bufferSize > 0 else { return [] }
+        guard bufferSize > 0 else { return ([], [:]) }
 
         let fdStride = MemoryLayout<proc_fdinfo>.stride
-        let count = Int(bufferSize) / fdStride
-        var fds = [proc_fdinfo](repeating: proc_fdinfo(), count: count)
-        let actualBytes = fds.withUnsafeMutableBytes { buf -> Int32 in
-            proc_pidinfo(pid, PROC_PIDLISTFDS, 0, buf.baseAddress, Int32(buf.count))
+        let neededCount = (Int(bufferSize) / fdStride) + 32
+        if scratch.count < neededCount {
+            scratch = [proc_fdinfo](repeating: proc_fdinfo(), count: neededCount)
         }
-        guard actualBytes > 0 else { return [] }
 
-        let fdCount = min(count, Int(actualBytes) / fdStride)
+        let actualBytes = scratch.withUnsafeMutableBytes { buf -> Int32 in
+            let byteCap = min(buf.count, neededCount * fdStride)
+            return proc_pidinfo(pid, PROC_PIDLISTFDS, 0, buf.baseAddress, Int32(byteCap))
+        }
+        guard actualBytes > 0 else { return ([], [:]) }
+
+        let fdCount = min(neededCount, Int(actualBytes) / fdStride)
         var endpoints: [ListeningEndpoint] = []
+        var establishedByPort: [UInt16: Int] = [:]
 
         for i in 0..<fdCount {
-            let fdInfo = fds[i]
+            let fdInfo = scratch[i]
             guard fdInfo.proc_fdtype == PROX_FDTYPE_SOCKET else { continue }
 
             var sockInfo = socket_fdinfo()
@@ -149,12 +168,17 @@ final class LibProcScanner {
 
             guard sockInfo.psi.soi_kind == SOCKINFO_TCP else { continue }
             let tcp = sockInfo.psi.soi_proto.pri_tcp
-            guard tcp.tcpsi_state == TSI_S_LISTEN else { continue }
-
             let ini = tcp.tcpsi_ini
             let rawPort = UInt16(truncatingIfNeeded: ini.insi_lport)
             let port = UInt16(bigEndian: rawPort)
             guard port > 0 else { continue }
+
+            if tcp.tcpsi_state == TSI_S_ESTABLISHED {
+                establishedByPort[port, default: 0] += 1
+                continue
+            }
+
+            guard tcp.tcpsi_state == TSI_S_LISTEN else { continue }
 
             let isIPv6 = (ini.insi_vflag & UInt8(INI_IPV6)) != 0
             let rawAddress = formatAddress(ini: ini, isIPv6: isIPv6)
@@ -170,7 +194,7 @@ final class LibProcScanner {
             )
         }
 
-        return endpoints
+        return (endpoints, establishedByPort)
     }
 
     private func formatAddress(ini: in_sockinfo, isIPv6: Bool) -> String {
@@ -237,6 +261,15 @@ final class LibProcScanner {
     }
 
     private func residentMemory(for pid: pid_t) -> UInt64 {
+        var rusage = rusage_info_v4()
+        let rusageRet = withUnsafeMutablePointer(to: &rusage) { ptr in
+            ptr.withMemoryRebound(to: rusage_info_t?.self, capacity: 1) { _ in
+                proc_pid_rusage(pid, RUSAGE_INFO_V4, UnsafeMutableRawPointer(ptr).assumingMemoryBound(to: rusage_info_t?.self))
+            }
+        }
+        if rusageRet == 0 && rusage.ri_phys_footprint > 0 {
+            return rusage.ri_phys_footprint
+        }
         var taskInfo = proc_taskinfo()
         let size = Int32(MemoryLayout<proc_taskinfo>.stride)
         let ret = proc_pidinfo(pid, PROC_PIDTASKINFO, 0, &taskInfo, size)
@@ -271,12 +304,17 @@ final class LibProcScanner {
     private func commandArguments(for pid: pid_t) -> [String] {
         var mib: [Int32] = [CTL_KERN, KERN_PROCARGS2, pid]
         var size: Int = 0
-        guard sysctl(&mib, UInt32(mib.count), nil, &size, nil, 0) == 0, size > MemoryLayout<Int32>.size else {
+        guard sysctl(&mib, UInt32(mib.count), nil, &size, nil, 0) == 0,
+              size > MemoryLayout<Int32>.size,
+              size <= 512 * 1024 else {
             return []
         }
 
-        var buffer = [UInt8](repeating: 0, count: size)
-        guard sysctl(&mib, UInt32(mib.count), &buffer, &size, nil, 0) == 0 else {
+        let allocSize = size + 256
+        var buffer = [UInt8](repeating: 0, count: allocSize)
+        var actualSize = allocSize
+        guard sysctl(&mib, UInt32(mib.count), &buffer, &actualSize, nil, 0) == 0,
+              actualSize > MemoryLayout<Int32>.size else {
             return []
         }
 
@@ -287,11 +325,11 @@ final class LibProcScanner {
 
         var idx = MemoryLayout<Int32>.size
         // Skip exec_path string
-        while idx < size && buffer[idx] != 0 {
+        while idx < actualSize && buffer[idx] != 0 {
             idx += 1
         }
         // Skip trailing NUL padding after exec_path
-        while idx < size && buffer[idx] == 0 {
+        while idx < actualSize && buffer[idx] == 0 {
             idx += 1
         }
 
@@ -299,9 +337,9 @@ final class LibProcScanner {
         args.reserveCapacity(min(Int(argc), 32))
 
         for _ in 0..<argc {
-            guard idx < size else { break }
+            guard idx < actualSize else { break }
             let start = idx
-            while idx < size && buffer[idx] != 0 {
+            while idx < actualSize && buffer[idx] != 0 {
                 idx += 1
             }
             if let str = String(bytes: buffer[start..<idx], encoding: .utf8), !str.isEmpty {

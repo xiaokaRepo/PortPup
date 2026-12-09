@@ -11,6 +11,7 @@ protocol ProcessRowViewDelegate: AnyObject {
     func rowDidRequestHide(_ item: ResolvedProcessItem)
     func rowDidRequestStop(_ item: ResolvedProcessItem, force: Bool)
     func rowDidRequestLaunchTunnel(_ tool: DetectedTunnelTool, port: UInt16)
+    func rowDidRequestEditNote(_ item: ResolvedProcessItem)
 }
 
 final class ProcessRowView: NSView {
@@ -24,7 +25,7 @@ final class ProcessRowView: NSView {
     private var trackingAreaRef: NSTrackingArea?
     private var isHovered = false
     private var awaitingForceKillConfirm = false
-    private var forceKillButton: NSButton?
+    private var forceKillButton: GlassActionPillButton?
 
     private let headerContainer = NSView()
     private let quickStopButton = NSButton()
@@ -47,7 +48,10 @@ final class ProcessRowView: NSView {
         super.init(frame: .zero)
         translatesAutoresizingMaskIntoConstraints = false
         wantsLayer = true
-        layer?.cornerRadius = 8
+        layer?.cornerRadius = 12
+        layer?.cornerCurve = .continuous
+        layer?.borderWidth = 0.75
+        layer?.borderColor = NSColor.clear.cgColor
         setupUI()
     }
 
@@ -88,11 +92,14 @@ final class ProcessRowView: NSView {
 
     private func updateHighlightAppearance() {
         if isExpanded {
-            layer?.backgroundColor = NSColor.labelColor.withAlphaComponent(0.065).cgColor
+            layer?.backgroundColor = NSColor(calibratedWhite: 1.0, alpha: 0.075).cgColor
+            layer?.borderColor = GlassTheme.specularRim.cgColor
         } else if isHovered {
-            layer?.backgroundColor = NSColor.labelColor.withAlphaComponent(0.045).cgColor
+            layer?.backgroundColor = NSColor(calibratedWhite: 1.0, alpha: 0.055).cgColor
+            layer?.borderColor = GlassTheme.hairline.cgColor
         } else {
-            layer?.backgroundColor = NSColor.clear.cgColor
+            layer?.backgroundColor = NSColor(calibratedWhite: 1.0, alpha: 0.025).cgColor
+            layer?.borderColor = NSColor(calibratedWhite: 1.0, alpha: 0.045).cgColor
         }
         quickStopButton.isHidden = item.isSystemProtected || (!isHovered && !isExpanded)
     }
@@ -139,14 +146,14 @@ final class ProcessRowView: NSView {
         portStack.translatesAutoresizingMaskIntoConstraints = false
 
         let portLabel = NSTextField(labelWithString: "\(item.primaryPort)")
-        portLabel.font = NSFont.monospacedDigitSystemFont(ofSize: 13.5, weight: .semibold)
-        portLabel.textColor = .labelColor
+        portLabel.font = NSFont.monospacedDigitSystemFont(ofSize: 13.5, weight: .bold)
+        portLabel.textColor = GlassTheme.textPrimary
         portLabel.lineBreakMode = .byClipping
         portStack.addArrangedSubview(portLabel)
 
         let extraPorts = item.uniquePorts.count - 1
         if extraPorts > 0 {
-            let morePill = makePill(text: "+\(extraPorts)", bg: NSColor.labelColor.withAlphaComponent(0.1), fg: .secondaryLabelColor)
+            let morePill = makePill(text: "+\(extraPorts)", bg: NSColor(calibratedWhite: 1.0, alpha: 0.11), fg: GlassTheme.textSecondary)
             portStack.addArrangedSubview(morePill)
         }
 
@@ -172,7 +179,7 @@ final class ProcessRowView: NSView {
 
         let titleLabel = NSTextField(labelWithString: item.displayName)
         titleLabel.font = NSFont.systemFont(ofSize: 13, weight: .semibold)
-        titleLabel.textColor = .labelColor
+        titleLabel.textColor = GlassTheme.textPrimary
         titleLabel.lineBreakMode = .byTruncatingTail
         titleLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         titleRow.addArrangedSubview(titleLabel)
@@ -180,15 +187,15 @@ final class ProcessRowView: NSView {
         if isPinned {
             titleRow.addArrangedSubview(makePill(
                 text: "PIN",
-                bg: NSColor.systemYellow.withAlphaComponent(0.24),
-                fg: NSColor.systemOrange
+                bg: GlassTheme.accentAmber.withAlphaComponent(0.24),
+                fg: GlassTheme.accentAmber
             ))
         }
         if item.isRecentlyStarted && item.category != .system {
             titleRow.addArrangedSubview(makePill(
                 text: "NEW",
-                bg: NSColor.systemGreen.withAlphaComponent(0.20),
-                fg: NSColor.systemGreen
+                bg: GlassTheme.accentGreen.withAlphaComponent(0.22),
+                fg: GlassTheme.accentGreen
             ))
         }
         if let runtime = item.runtimeTag, item.category == .devService {
@@ -198,35 +205,44 @@ final class ProcessRowView: NSView {
         if let fw = item.frameworkTag {
             titleRow.addArrangedSubview(makePill(
                 text: fw,
-                bg: NSColor.systemIndigo.withAlphaComponent(0.18),
-                fg: NSColor.systemIndigo
+                bg: GlassTheme.accentViolet.withAlphaComponent(0.22),
+                fg: GlassTheme.accentViolet
+            ))
+        }
+        if item.hasLANExposure {
+            titleRow.addArrangedSubview(makePill(
+                text: "LAN",
+                bg: GlassTheme.accentAmber.withAlphaComponent(0.22),
+                fg: GlassTheme.accentAmber
+            ))
+        }
+        if PortPupSettings.shared.showActiveConnections && item.totalActiveConnections > 0 {
+            let connLabel = L10n.t("\(item.totalActiveConnections) 连接", "\(item.totalActiveConnections) conn")
+            titleRow.addArrangedSubview(makePill(
+                text: connLabel,
+                bg: GlassTheme.accentTeal.withAlphaComponent(0.20),
+                fg: GlassTheme.accentTeal
             ))
         }
 
-        let subtitleLabel = NSTextField(labelWithString: item.subtitle)
+        let noteText = PortPupSettings.shared.note(for: item.pinSignature)
+        let combinedSubtitle = noteText.map { "📝 \($0) · \(item.subtitle)" } ?? item.subtitle
+
+        let subtitleLabel = NSTextField(labelWithString: combinedSubtitle)
         subtitleLabel.font = NSFont.systemFont(ofSize: 11, weight: .regular)
-        subtitleLabel.textColor = .secondaryLabelColor
+        subtitleLabel.textColor = noteText != nil ? GlassTheme.accentAmber.withAlphaComponent(0.9) : GlassTheme.textSecondary
         subtitleLabel.lineBreakMode = .byTruncatingMiddle
         subtitleLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
 
         textStack.addArrangedSubview(titleRow)
         textStack.addArrangedSubview(subtitleLabel)
 
-        // 4. Right side: LAN badge / Memory+Uptime / Quick Stop / Chevron
+        // 4. Right side: Memory+Uptime / Quick Stop / Chevron
         let rightStack = NSStackView()
         rightStack.orientation = .horizontal
         rightStack.alignment = .centerY
         rightStack.spacing = 5
         rightStack.translatesAutoresizingMaskIntoConstraints = false
-
-        if item.hasLANExposure {
-            let lanPill = makePill(
-                text: "LAN",
-                bg: NSColor.systemOrange.withAlphaComponent(0.20),
-                fg: NSColor.systemOrange
-            )
-            rightStack.addArrangedSubview(lanPill)
-        }
 
         let metaText: String = {
             var parts: [String] = []
@@ -234,10 +250,10 @@ final class ProcessRowView: NSView {
             if !item.formattedUptime.isEmpty { parts.append(item.formattedUptime) }
             return parts.joined(separator: " · ")
         }()
-        if !metaText.isEmpty && !item.hasLANExposure {
+        if !metaText.isEmpty {
             let metaLabel = NSTextField(labelWithString: metaText)
             metaLabel.font = NSFont.monospacedDigitSystemFont(ofSize: 10.5, weight: .regular)
-            metaLabel.textColor = .tertiaryLabelColor
+            metaLabel.textColor = GlassTheme.textMuted
             metaLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
             rightStack.addArrangedSubview(metaLabel)
         }
@@ -246,8 +262,8 @@ final class ProcessRowView: NSView {
             quickStopButton.bezelStyle = .inline
             quickStopButton.isBordered = false
             quickStopButton.image = NSImage(systemSymbolName: "stop.circle.fill", accessibilityDescription: "停止进程")
-            quickStopButton.contentTintColor = .systemRed.withAlphaComponent(0.85)
-            quickStopButton.toolTip = "优雅停止进程 (SIGTERM)"
+            quickStopButton.contentTintColor = GlassTheme.accentCoral
+            quickStopButton.toolTip = L10n.t("优雅停止进程 (SIGTERM)", "Graceful stop (SIGTERM)")
             quickStopButton.target = self
             quickStopButton.action = #selector(handleQuickStop)
             quickStopButton.isHidden = !isExpanded
@@ -260,7 +276,7 @@ final class ProcessRowView: NSView {
 
         chevronLabel.stringValue = isExpanded ? "⌄" : "›"
         chevronLabel.font = NSFont.systemFont(ofSize: 13, weight: .medium)
-        chevronLabel.textColor = .tertiaryLabelColor
+        chevronLabel.textColor = GlassTheme.textMuted
         rightStack.addArrangedSubview(chevronLabel)
 
         headerContainer.addSubview(portStack)
@@ -295,16 +311,17 @@ final class ProcessRowView: NSView {
         let card = NSView()
         card.translatesAutoresizingMaskIntoConstraints = false
         card.wantsLayer = true
-        card.layer?.cornerRadius = 7
-        card.layer?.backgroundColor = NSColor.controlBackgroundColor.withAlphaComponent(0.55).cgColor
-        card.layer?.borderWidth = 0.5
-        card.layer?.borderColor = NSColor.separatorColor.withAlphaComponent(0.5).cgColor
+        card.layer?.cornerRadius = 10
+        card.layer?.cornerCurve = .continuous
+        card.layer?.backgroundColor = NSColor(calibratedWhite: 0.0, alpha: 0.30).cgColor
+        card.layer?.borderWidth = 0.75
+        card.layer?.borderColor = GlassTheme.hairline.cgColor
         wrapper.addSubview(card)
 
         NSLayoutConstraint.activate([
             card.topAnchor.constraint(equalTo: wrapper.topAnchor, constant: 2),
-            card.leadingAnchor.constraint(equalTo: wrapper.leadingAnchor, constant: 10),
-            card.trailingAnchor.constraint(equalTo: wrapper.trailingAnchor, constant: -10),
+            card.leadingAnchor.constraint(equalTo: wrapper.leadingAnchor, constant: 8),
+            card.trailingAnchor.constraint(equalTo: wrapper.trailingAnchor, constant: -8),
             card.bottomAnchor.constraint(equalTo: wrapper.bottomAnchor, constant: -8)
         ])
 
@@ -316,10 +333,10 @@ final class ProcessRowView: NSView {
         card.addSubview(stack)
 
         NSLayoutConstraint.activate([
-            stack.topAnchor.constraint(equalTo: card.topAnchor, constant: 8),
+            stack.topAnchor.constraint(equalTo: card.topAnchor, constant: 9),
             stack.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 10),
             stack.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -10),
-            stack.bottomAnchor.constraint(equalTo: card.bottomAnchor, constant: -8)
+            stack.bottomAnchor.constraint(equalTo: card.bottomAnchor, constant: -9)
         ])
 
         // 1. Listening endpoints list (with Open & Copy per port!)
@@ -331,25 +348,33 @@ final class ProcessRowView: NSView {
 
             let dot = NSTextField(labelWithString: "●")
             dot.font = NSFont.systemFont(ofSize: 8)
-            dot.textColor = ep.isLANExposed ? .systemOrange : .systemGreen
+            dot.textColor = ep.isLANExposed ? GlassTheme.accentAmber : GlassTheme.accentGreen
 
             let addrLabel = NSTextField(labelWithString: "\(ep.displayAddress):\(ep.port)")
             addrLabel.font = NSFont.monospacedSystemFont(ofSize: 11.5, weight: .medium)
-            addrLabel.textColor = .labelColor
+            addrLabel.textColor = GlassTheme.textPrimary
 
-            let scopeLabel = NSTextField(labelWithString: ep.scopeLabel)
+            let scopeText: String = {
+                if PortPupSettings.shared.showActiveConnections,
+                   let conns = item.activeConnectionsByPort[ep.port],
+                   conns > 0 {
+                    return "\(ep.scopeLabel) · \(conns) " + L10n.t("活跃", "active")
+                }
+                return ep.scopeLabel
+            }()
+            let scopeLabel = NSTextField(labelWithString: scopeText)
             scopeLabel.font = NSFont.systemFont(ofSize: 10.5)
-            scopeLabel.textColor = ep.isLANExposed ? .systemOrange : .tertiaryLabelColor
+            scopeLabel.textColor = ep.isLANExposed ? GlassTheme.accentAmber : GlassTheme.textMuted
 
             let spacer = NSView()
             spacer.setContentHuggingPriority(.defaultLow, for: .horizontal)
 
-            let openBtn = makeSmallActionButton(title: L10n.btnOpen, symbol: "safari", tint: .controlAccentColor)
+            let openBtn = makeSmallActionButton(title: L10n.btnOpen, symbol: "safari", tint: GlassTheme.accentBlue)
             openBtn.tag = Int(ep.port)
             openBtn.target = self
             openBtn.action = #selector(handleOpenPort(_:))
 
-            let copyPortBtn = makeSmallActionButton(title: L10n.btnCopy, symbol: "doc.on.doc", tint: .secondaryLabelColor)
+            let copyPortBtn = makeSmallActionButton(title: L10n.btnCopy, symbol: "doc.on.doc", tint: GlassTheme.textSecondary)
             copyPortBtn.tag = Int(ep.port)
             copyPortBtn.target = self
             copyPortBtn.action = #selector(handleCopyPortURL(_:))
@@ -359,7 +384,7 @@ final class ProcessRowView: NSView {
             epRow.addArrangedSubview(scopeLabel)
             epRow.addArrangedSubview(spacer)
             if ep.isLANExposed, let lanIPv4 {
-                let copyLANBtn = makeSmallActionButton(title: L10n.btnCopyLAN, symbol: "wifi", tint: .systemOrange)
+                let copyLANBtn = makeSmallActionButton(title: L10n.btnCopyLAN, symbol: "wifi", tint: GlassTheme.accentAmber)
                 copyLANBtn.tag = Int(ep.port)
                 copyLANBtn.toolTip = "http://\(lanIPv4):\(ep.port)"
                 copyLANBtn.target = self
@@ -374,8 +399,11 @@ final class ProcessRowView: NSView {
         }
 
         // Divider
-        let sep = NSBox()
-        sep.boxType = .separator
+        let sep = NSView()
+        sep.translatesAutoresizingMaskIntoConstraints = false
+        sep.wantsLayer = true
+        sep.layer?.backgroundColor = GlassTheme.hairline.cgColor
+        sep.heightAnchor.constraint(equalToConstant: 0.75).isActive = true
         stack.addArrangedSubview(sep)
         sep.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
 
@@ -409,48 +437,83 @@ final class ProcessRowView: NSView {
             addMetaRow(to: stack, label: L10n.metaChain, value: chainText, monospaced: false)
         }
 
+        if !item.dockerBindings.isEmpty {
+            let dockerText = item.dockerBindings
+                .map { "\($0.containerName) (\($0.image) · \($0.publicPort)→\($0.privatePort))" }
+                .joined(separator: ", ")
+            addMetaRow(to: stack, label: L10n.metaDocker, value: dockerText, monospaced: false, maxLines: 3)
+        }
+
+        if let customNote = PortPupSettings.shared.note(for: item.pinSignature) {
+            addMetaRow(to: stack, label: L10n.metaNote, value: customNote, monospaced: false)
+        }
+
         var statusParts: [String] = ["PID \(item.pid)"]
         if item.residentMemoryBytes > 0 { statusParts.append(L10n.t("内存 \(item.formattedMemory)", "RAM \(item.formattedMemory)")) }
         if !item.formattedUptime.isEmpty { statusParts.append(L10n.t("运行 \(item.formattedUptime)", "Up \(item.formattedUptime)")) }
-        addMetaRow(to: stack, label: L10n.metaStatus, value: statusParts.joined(separator: " · "), monospaced: false)
+
+        let statusRow = NSStackView()
+        statusRow.orientation = .horizontal
+        statusRow.alignment = .centerY
+        statusRow.spacing = 6
+        let keyLabel = NSTextField(labelWithString: L10n.metaStatus)
+        keyLabel.font = NSFont.systemFont(ofSize: 10.5, weight: .medium)
+        keyLabel.textColor = GlassTheme.textMuted
+        keyLabel.alignment = .right
+        keyLabel.widthAnchor.constraint(equalToConstant: 48).isActive = true
+
+        let statusValLabel = NSTextField(labelWithString: statusParts.joined(separator: " · "))
+        statusValLabel.font = NSFont.systemFont(ofSize: 11, weight: .regular)
+        statusValLabel.textColor = GlassTheme.textSecondary
+        statusRow.addArrangedSubview(keyLabel)
+        statusRow.addArrangedSubview(statusValLabel)
+
+        let statusSpacer = NSView()
+        statusSpacer.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        statusRow.addArrangedSubview(statusSpacer)
+
+        if PortPupSettings.shared.enableCustomNotes {
+            let noteBtn = makeSmallActionButton(
+                title: PortPupSettings.shared.note(for: item.pinSignature) != nil ? L10n.t("改备注", "Edit Note") : L10n.btnEditNote,
+                symbol: "square.and.pencil",
+                tint: GlassTheme.accentAmber
+            )
+            noteBtn.target = self
+            noteBtn.action = #selector(handleEditNote)
+            statusRow.addArrangedSubview(noteBtn)
+        }
+
+        stack.addArrangedSubview(statusRow)
+        statusRow.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
 
         // 3. Action bar
         let actionBar = NSStackView()
         actionBar.orientation = .horizontal
         actionBar.alignment = .centerY
-        actionBar.spacing = 5
+        actionBar.spacing = 4
         actionBar.edgeInsets = NSEdgeInsets(top: 3, left: 0, bottom: 0, right: 0)
 
-        let copyCmdBtn = makePillButton(title: L10n.btnCopyCmd, symbol: "doc.on.doc", tint: .labelColor)
-        copyCmdBtn.target = self
-        copyCmdBtn.action = #selector(handleCopyCommand)
+        let copyCmdBtn = makePillButton(title: L10n.btnCopyCmd, symbol: "doc.on.doc", tint: GlassTheme.textPrimary, action: #selector(handleCopyCommand))
         actionBar.addArrangedSubview(copyCmdBtn)
 
         let revealPath = item.projectRoot ?? (!item.currentDirectory.isEmpty ? item.currentDirectory : nil)
         if revealPath != nil {
-            let revealBtn = makePillButton(title: L10n.btnFinder, symbol: "folder", tint: .labelColor)
-            revealBtn.target = self
-            revealBtn.action = #selector(handleRevealDir)
+            let revealBtn = makePillButton(title: L10n.btnFinder, symbol: "folder", tint: GlassTheme.textPrimary, action: #selector(handleRevealDir))
             actionBar.addArrangedSubview(revealBtn)
 
-            let termBtn = makePillButton(title: L10n.btnTerminal, symbol: "terminal", tint: .labelColor)
-            termBtn.target = self
-            termBtn.action = #selector(handleOpenTerminal)
+            let termBtn = makePillButton(title: L10n.btnTerminal, symbol: "terminal", tint: GlassTheme.textPrimary, action: #selector(handleOpenTerminal))
             actionBar.addArrangedSubview(termBtn)
         }
 
         let pinBtn = makePillButton(
             title: isPinned ? L10n.btnPinned : L10n.btnPin,
             symbol: isPinned ? "pin.fill" : "pin",
-            tint: isPinned ? .systemOrange : .secondaryLabelColor
+            tint: isPinned ? GlassTheme.accentAmber : GlassTheme.textSecondary,
+            action: #selector(handleTogglePin)
         )
-        pinBtn.target = self
-        pinBtn.action = #selector(handleTogglePin)
         actionBar.addArrangedSubview(pinBtn)
 
-        let hideBtn = makePillButton(title: L10n.btnHide, symbol: "eye.slash", tint: .secondaryLabelColor)
-        hideBtn.target = self
-        hideBtn.action = #selector(handleHide)
+        let hideBtn = makePillButton(title: L10n.btnHide, symbol: "eye.slash", tint: GlassTheme.textSecondary, action: #selector(handleHide))
         actionBar.addArrangedSubview(hideBtn)
 
         let spacer = NSView()
@@ -458,22 +521,18 @@ final class ProcessRowView: NSView {
         actionBar.addArrangedSubview(spacer)
 
         if !item.isSystemProtected {
-            let stopBtn = makePillButton(title: L10n.btnStop, symbol: "stop.fill", tint: .systemOrange)
+            let stopBtn = makePillButton(title: L10n.btnStop, symbol: "stop.fill", tint: GlassTheme.accentAmber, action: #selector(handleGracefulStop))
             stopBtn.toolTip = L10n.t("发送 SIGTERM 优雅关闭进程", "Graceful stop (SIGTERM)")
-            stopBtn.target = self
-            stopBtn.action = #selector(handleGracefulStop)
             actionBar.addArrangedSubview(stopBtn)
 
-            let killBtn = makePillButton(title: L10n.btnKill, symbol: "xmark.octagon.fill", tint: .systemRed)
+            let killBtn = makePillButton(title: L10n.btnKill, symbol: "xmark.octagon.fill", tint: GlassTheme.accentCoral, action: #selector(handleForceKill))
             killBtn.toolTip = L10n.t("发送 SIGKILL 强制结束进程（需二次确认）", "Force kill (SIGKILL, click twice)")
-            killBtn.target = self
-            killBtn.action = #selector(handleForceKill)
             forceKillButton = killBtn
             actionBar.addArrangedSubview(killBtn)
         } else {
             let sysHint = NSTextField(labelWithString: L10n.protectedProcess)
             sysHint.font = NSFont.systemFont(ofSize: 10.5)
-            sysHint.textColor = .tertiaryLabelColor
+            sysHint.textColor = GlassTheme.textMuted
             actionBar.addArrangedSubview(sysHint)
         }
 
@@ -493,10 +552,11 @@ final class ProcessRowView: NSView {
         let strip = NSView()
         strip.translatesAutoresizingMaskIntoConstraints = false
         strip.wantsLayer = true
-        strip.layer?.cornerRadius = 6
-        strip.layer?.backgroundColor = NSColor.systemTeal.withAlphaComponent(0.08).cgColor
-        strip.layer?.borderWidth = 0.5
-        strip.layer?.borderColor = NSColor.systemTeal.withAlphaComponent(0.22).cgColor
+        strip.layer?.cornerRadius = 8
+        strip.layer?.cornerCurve = .continuous
+        strip.layer?.backgroundColor = GlassTheme.accentTeal.withAlphaComponent(0.10).cgColor
+        strip.layer?.borderWidth = 0.75
+        strip.layer?.borderColor = GlassTheme.accentTeal.withAlphaComponent(0.24).cgColor
 
         let row = NSStackView()
         row.orientation = .horizontal
@@ -514,7 +574,7 @@ final class ProcessRowView: NSView {
 
         if let sym = NSImage(systemSymbolName: "point.3.connected.trianglepath.dotted", accessibilityDescription: nil) {
             let imgView = NSImageView(image: sym)
-            imgView.contentTintColor = .systemTeal
+            imgView.contentTintColor = GlassTheme.accentTeal
             imgView.translatesAutoresizingMaskIntoConstraints = false
             NSLayoutConstraint.activate([
                 imgView.widthAnchor.constraint(equalToConstant: 12),
@@ -526,7 +586,7 @@ final class ProcessRowView: NSView {
         let toolNames = installedTunnelTools.map { $0.kind.displayName }.joined(separator: " · ")
         let hintLabel = NSTextField(labelWithString: L10n.t("已检测到 \(toolNames)", "Detected \(toolNames)"))
         hintLabel.font = NSFont.systemFont(ofSize: 10.5, weight: .medium)
-        hintLabel.textColor = .secondaryLabelColor
+        hintLabel.textColor = GlassTheme.textSecondary
         hintLabel.lineBreakMode = .byTruncatingTail
         hintLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         row.addArrangedSubview(hintLabel)
@@ -535,7 +595,7 @@ final class ProcessRowView: NSView {
         spacer.setContentHuggingPriority(.defaultLow, for: .horizontal)
         row.addArrangedSubview(spacer)
 
-        let tunnelBtn = makeSmallActionButton(title: L10n.btnTunnel, symbol: "arrow.up.forward.app", tint: .systemTeal)
+        let tunnelBtn = makeSmallActionButton(title: L10n.btnTunnel, symbol: "arrow.up.forward.app", tint: GlassTheme.accentTeal)
         tunnelBtn.toolTip = L10n.t("使用本机已安装的隧道工具分享端口 :\(item.primaryPort)", "Share port :\(item.primaryPort) using local tunnel CLI")
         tunnelBtn.target = self
         tunnelBtn.action = #selector(handleOpenTunnelMenu(_:))
@@ -552,7 +612,7 @@ final class ProcessRowView: NSView {
 
         let keyLabel = NSTextField(labelWithString: label)
         keyLabel.font = NSFont.systemFont(ofSize: 10.5, weight: .medium)
-        keyLabel.textColor = .tertiaryLabelColor
+        keyLabel.textColor = GlassTheme.textMuted
         keyLabel.alignment = .right
         keyLabel.widthAnchor.constraint(equalToConstant: 48).isActive = true
 
@@ -560,7 +620,7 @@ final class ProcessRowView: NSView {
         valLabel.font = monospaced
             ? NSFont.monospacedSystemFont(ofSize: 10.5, weight: .regular)
             : NSFont.systemFont(ofSize: 11, weight: .regular)
-        valLabel.textColor = .secondaryLabelColor
+        valLabel.textColor = GlassTheme.textSecondary
         valLabel.maximumNumberOfLines = maxLines
         valLabel.lineBreakMode = .byTruncatingTail
         valLabel.isSelectable = true
@@ -574,12 +634,16 @@ final class ProcessRowView: NSView {
         row.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
     }
 
+    private static let tinyAppIconCache: NSCache<NSString, NSImage> = {
+        let cache = NSCache<NSString, NSImage>()
+        cache.countLimit = 40
+        return cache
+    }()
+
     private func makeProcessIconView() -> NSView {
         if let iconPath = item.iconPath, !iconPath.isEmpty {
             let imgView = NSImageView()
-            let icon = NSWorkspace.shared.icon(forFile: iconPath)
-            icon.size = NSSize(width: 24, height: 24)
-            imgView.image = icon
+            imgView.image = Self.cachedTinyAppIcon(for: iconPath)
             imgView.imageScaling = .scaleProportionallyUpOrDown
             return imgView
         }
@@ -621,6 +685,21 @@ final class ProcessRowView: NSView {
         return container
     }
 
+    /// Downsamples .icns into a tiny 24x24 image once so CoreUI/Quartz never retains 1024px backing buffers.
+    private static func cachedTinyAppIcon(for path: String) -> NSImage {
+        if let cached = tinyAppIconCache.object(forKey: path as NSString) {
+            return cached
+        }
+        let targetSize = NSSize(width: 24, height: 24)
+        let source = NSWorkspace.shared.icon(forFile: path)
+        let thumb = NSImage(size: targetSize, flipped: false) { rect in
+            source.draw(in: rect, from: .zero, operation: .copy, fraction: 1.0)
+            return true
+        }
+        tinyAppIconCache.setObject(thumb, forKey: path as NSString)
+        return thumb
+    }
+
     private func runtimeBadgeColors(_ runtime: String) -> (NSColor, NSColor) {
         switch runtime {
         case "Node": return (NSColor.systemGreen.withAlphaComponent(0.16), .systemGreen)
@@ -653,11 +732,17 @@ final class ProcessRowView: NSView {
     }
 
     private func makeSmallActionButton(title: String, symbol: String, tint: NSColor) -> NSButton {
-        let btn = NSButton(title: title, target: nil, action: nil)
+        let btn = NSButton(title: "", target: nil, action: nil)
         btn.bezelStyle = .inline
         btn.isBordered = false
-        btn.font = NSFont.systemFont(ofSize: 10.5, weight: .medium)
         btn.contentTintColor = tint
+        btn.attributedTitle = NSAttributedString(
+            string: " \(title)",
+            attributes: [
+                .font: NSFont.systemFont(ofSize: 10.5, weight: .medium),
+                .foregroundColor: tint
+            ]
+        )
         if let img = NSImage(systemSymbolName: symbol, accessibilityDescription: title) {
             let cfg = NSImage.SymbolConfiguration(pointSize: 10, weight: .medium)
             btn.image = img.withSymbolConfiguration(cfg)
@@ -666,18 +751,8 @@ final class ProcessRowView: NSView {
         return btn
     }
 
-    private func makePillButton(title: String, symbol: String, tint: NSColor) -> NSButton {
-        let btn = NSButton(title: " \(title)", target: nil, action: nil)
-        btn.bezelStyle = .rounded
-        btn.controlSize = .small
-        btn.font = NSFont.systemFont(ofSize: 11, weight: .medium)
-        btn.contentTintColor = tint
-        if let img = NSImage(systemSymbolName: symbol, accessibilityDescription: title) {
-            let cfg = NSImage.SymbolConfiguration(pointSize: 10, weight: .medium)
-            btn.image = img.withSymbolConfiguration(cfg)
-            btn.imagePosition = .imageLeading
-        }
-        return btn
+    private func makePillButton(title: String, symbol: String, tint: NSColor, action: Selector) -> GlassActionPillButton {
+        GlassActionPillButton(title: title, symbolName: symbol, tint: tint, target: self, action: action)
     }
 
     private func abbreviateHome(_ path: String) -> String {
@@ -688,10 +763,71 @@ final class ProcessRowView: NSView {
         return path
     }
 
+    // Right-click context menu on row for quick power actions without expanding
+    override func menu(for event: NSEvent) -> NSMenu? {
+        let menu = NSMenu()
+        let port = item.primaryPort
+
+        let openItem = NSMenuItem(title: L10n.t("在浏览器打开 :\(port)", "Open :\(port) in Browser"), action: #selector(handleContextOpenPrimary), keyEquivalent: "")
+        openItem.target = self
+        menu.addItem(openItem)
+
+        let copyItem = NSMenuItem(title: L10n.t("复制 http://127.0.0.1:\(port)", "Copy http://127.0.0.1:\(port)"), action: #selector(handleContextCopyPrimary), keyEquivalent: "")
+        copyItem.target = self
+        menu.addItem(copyItem)
+
+        if item.hasLANExposure, let lanIPv4 {
+            let copyLAN = NSMenuItem(title: L10n.t("复制局域网 http://\(lanIPv4):\(port)", "Copy http://\(lanIPv4):\(port)"), action: #selector(handleContextCopyLAN), keyEquivalent: "")
+            copyLAN.target = self
+            menu.addItem(copyLAN)
+        }
+
+        menu.addItem(.separator())
+
+        let pinItem = NSMenuItem(title: isPinned ? L10n.btnPinned : L10n.btnPin, action: #selector(handleTogglePin), keyEquivalent: "")
+        pinItem.target = self
+        menu.addItem(pinItem)
+
+        if PortPupSettings.shared.enableCustomNotes {
+            let noteItem = NSMenuItem(title: L10n.t("添加/修改备注…", "Add / Edit Note…"), action: #selector(handleEditNote), keyEquivalent: "")
+            noteItem.target = self
+            menu.addItem(noteItem)
+        }
+
+        let cmdItem = NSMenuItem(title: L10n.btnCopyCmd, action: #selector(handleCopyCommand), keyEquivalent: "")
+        cmdItem.target = self
+        menu.addItem(cmdItem)
+
+        if !item.isSystemProtected {
+            menu.addItem(.separator())
+            let stopItem = NSMenuItem(title: L10n.t("停止进程 (SIGTERM)", "Stop (SIGTERM)"), action: #selector(handleGracefulStop), keyEquivalent: "")
+            stopItem.target = self
+            menu.addItem(stopItem)
+        }
+        return menu
+    }
+
     // MARK: - Actions
 
     @objc private func handleHeaderClick() {
         delegate?.rowDidToggleExpand(pid: item.pid)
+    }
+
+    @objc private func handleContextOpenPrimary() {
+        if let url = URL(string: "http://127.0.0.1:\(item.primaryPort)") {
+            delegate?.rowDidRequestOpenURL(url)
+        }
+    }
+
+    @objc private func handleContextCopyPrimary() {
+        let u = "http://127.0.0.1:\(item.primaryPort)"
+        delegate?.rowDidRequestCopy(u, feedback: L10n.t("已复制 \(u)", "Copied \(u)"))
+    }
+
+    @objc private func handleContextCopyLAN() {
+        guard let lanIPv4 else { return }
+        let u = "http://\(lanIPv4):\(item.primaryPort)"
+        delegate?.rowDidRequestCopy(u, feedback: L10n.t("已复制局域网地址 \(u)", "Copied LAN \(u)"))
     }
 
     @objc private func handleQuickStop() {
@@ -708,11 +844,11 @@ final class ProcessRowView: NSView {
             delegate?.rowDidRequestStop(item, force: true)
         } else {
             awaitingForceKillConfirm = true
-            forceKillButton?.title = " \(L10n.btnKillConfirm)"
+            forceKillButton?.setArmed(true, title: L10n.btnKillConfirm)
             DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) { [weak self] in
                 guard let self, self.awaitingForceKillConfirm else { return }
                 self.awaitingForceKillConfirm = false
-                self.forceKillButton?.title = " \(L10n.btnKill)"
+                self.forceKillButton?.setArmed(false, title: L10n.btnKill)
             }
         }
     }
@@ -761,6 +897,10 @@ final class ProcessRowView: NSView {
 
     @objc private func handleHide() {
         delegate?.rowDidRequestHide(item)
+    }
+
+    @objc private func handleEditNote() {
+        delegate?.rowDidRequestEditNote(item)
     }
 
     @objc private func handleOpenTunnelMenu(_ sender: NSButton) {

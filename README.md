@@ -5,8 +5,8 @@
 <h1 align="center">看门狗 (PortPup)</h1>
 
 <p align="center">
-  <strong>极致「小而美」（~630 KB）的原生 macOS 菜单栏端口管理工具。</strong><br/>
-  看清每个 <code>node</code>、<code>bun</code>、<code>python</code> 和本地服务背后的真实项目 —— 告别 250 MB 臃肿运行时。
+  <strong>极致「小而美」（~780 KB）的原生 macOS 液态玻璃菜单栏端口管理工具。</strong><br/>
+  看清每个 <code>node</code>、<code>bun</code>、<code>python</code> 与 Docker 容器背后的真实服务 —— 告别 250 MB 臃肿运行时。
 </p>
 
 <p align="center">
@@ -17,8 +17,12 @@
   <a href="https://github.com/xiaokaRepo/PortPup/releases"><img src="https://img.shields.io/github/v/release/xiaokaRepo/PortPup?color=22C55E&label=Release" alt="最新发布" /></a>
   <a href="https://github.com/xiaokaRepo/PortPup/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/xiaokaRepo/PortPup/ci.yml?branch=main&label=CI" alt="CI" /></a>
   <img src="https://img.shields.io/badge/macOS-13.0%2B-000000?logo=apple&logoColor=white" alt="macOS 13+" />
-  <img src="https://img.shields.io/badge/应用体积-~630%20KB-22C55E" alt="应用体积 ~630 KB" />
+  <img src="https://img.shields.io/badge/应用体积-~780%20KB-22C55E" alt="应用体积 ~780 KB" />
   <img src="https://img.shields.io/badge/开源协议-MIT-A855F7" alt="MIT 开源协议" />
+</p>
+
+<p align="center">
+  <a href="https://xiaokarepo.github.io/PortPup/"><strong>👉 点击前往官网在线模拟操作与查看实机截图</strong></a>
 </p>
 
 ---
@@ -27,19 +31,16 @@
 
 | 对比项 | 传统端口工具 | **看门狗 (PortPup)** |
 | :--- | :--- | :--- |
-| **应用体积** | 120 – 255 MB | **~630 KB**（arm64 主程序仅 280 KB） |
-| **常驻内存** | 80 – 150 MB | **~15 – 25 MB**（关闭弹窗即销毁视图树） |
+| **应用体积** | 120 – 255 MB | **~780 KB**（arm64 主程序 432 KB） |
+| **实际内存** | 80 – 150 MB | **~12 MB**（关闭悬浮窗即销毁视图树） |
 | **空闲 CPU** | 后台持续 `lsof` 轮询 | **0%**（仅展开面板时通过 `libproc` 扫描） |
-| **服务识别** | 常退化为 `Node · PID` | 解析 **`process.title`**、**脚本路径反查 `package.json`**、**框架标签**与**父进程链** |
+| **服务识别** | 常退化为 `Node · PID` | 解析 **`process.title`**、**`package.json`**、**Docker 容器** 与 **活跃连接** |
 
-- **深度进程解析**：直接调用 macOS `libproc` + `sysctl`，自动识别 `Next.js`、`Vite`、`NestJS`、`MCP`、`FastAPI`、`Django`、`.app` Helper 子服务及自定义 `process.title`。
-- **实用开发效率工具**：
-  - **局域网真实 IP 复制**：对 `0.0.0.0` / `::` 监听的端口自动获取本机内网 IP，一键复制 `http://192.168.x.x:端口` 方便手机调试。
-  - **常用服务置顶 & `NEW` 高亮**：支持置顶常用服务；2 分钟内新启动的服务自动显示 `NEW` 标签。
-  - **一键快捷操作**：浏览器打开、复制命令、Finder 打开目录、在终端打开（支持 Ghostty / Warp / iTerm2 / 系统终端）、隐藏噪音端口、`SIGTERM` 优雅停止 / 二次确认 `SIGKILL` 强杀。
-  - **零体积穿透工具联动**：仅在检测到本机已安装 `tailcat`、`cloudflared`、`Tailscale` 或 `ngrok` 时，在端口详情页显示快捷「内网穿透」跳转入口，一键在终端拉起分享；未安装时保持界面零干扰、零体积膨胀。
-  - **快捷筛选与快捷键**：支持 **全部 / 开发服务 / 局域网 / 应用** 一键筛选；`⌘F` 搜索、`⌘R` 刷新、`Esc` 清空或关闭。
-- **原生体验**：支持开机自启、中英文切换、菜单栏纯色/彩色看门狗图标切换，以及可选菜单栏端口数显示。
+- **曜石液态玻璃悬浮 HUD**：支持右上角 **`📌` 固定窗口置顶**、端口分布比例条与实时网络卡片。
+- **深度上下文识别**：直读 macOS `libproc`、`sysctl` 与本机 Docker / OrbStack / Colima UNIX Socket，自动识别框架（Next.js / Vite / MCP / FastAPI 等）、真实容器映射与 `ESTABLISHED` 活跃连接数（`N 连接`）。
+- **全部增强按需开启**：可在 `⚙ 设置 → 增强功能开关` 中独立开关 Docker 容器映射、活跃连接徽章、排序胶囊（端口 / 内存 / 最新）、批量 `停 Dev`（跳过已置顶服务）、自定义备注，以及 `⌥ + 点击` 图标快捷聚焦。
+- **零体积穿透联动**：自动检测本机 `tailcat`、`cloudflared`、`Tailscale` 或 `ngrok`，展开卡片一键在终端拉起分享；未安装时保持零体积、零干扰。
+- **快捷键与原生细节**：`⌘F` 搜索（支持 `:3000` 与备注检索）、`⌘1`~`⌘4` 筛选、`⌘P` 固定浮窗、`⌘R` 刷新、`Esc` 关闭；支持开机自启、中英文与菜单栏统计切换。
 
 ---
 
